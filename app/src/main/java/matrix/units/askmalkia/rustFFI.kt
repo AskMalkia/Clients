@@ -30,6 +30,13 @@ import java.nio.CharBuffer
 import java.nio.charset.CodingErrorAction
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.resume
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 
 // This is a helper for safely working with byte buffers returned from the Rust code.
 // A rust-owned buffer is represented by its capacity, its current length, and a
@@ -732,6 +739,12 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_matrix_logic_checksum_func_ffiinitapp(
+    ): Int
+    external fun uniffi_matrix_logic_checksum_func_ffi_log(
+    ): Int
+    external fun uniffi_matrix_logic_checksum_func_ffi_version(
+    ): Int
     external fun ffi_matrix_logic_uniffi_contract_version(
     ): Int
 
@@ -748,6 +761,14 @@ internal object UniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_matrix_logic_fn_method_ffimatrixerror_ui_message(`ptr`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_matrix_logic_fn_func_ffiinitapp(`path`: RustBuffer.ByValue,
+    ): Long
+    external fun uniffi_matrix_logic_fn_func_ffi_log(`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_matrix_logic_fn_func_ffi_version(uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun ffi_matrix_logic_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_matrix_logic_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer, 
@@ -867,6 +888,15 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_matrix_logic_checksum_func_ffiinitapp() and 0xFFFF) != 26141) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_log() and 0xFFFF) != 17076) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_version() and 0xFFFF) != 60393) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
 }
 
 /**
@@ -880,6 +910,50 @@ public fun uniffiEnsureInitialized() {
 }
 
 // Async support
+// Async return type handlers
+
+internal const val UNIFFI_RUST_FUTURE_POLL_READY = 0.toByte()
+internal const val UNIFFI_RUST_FUTURE_POLL_WAKE = 1.toByte()
+
+internal val uniffiContinuationHandleMap = UniffiHandleMap<CancellableContinuation<Byte>>()
+
+// FFI type for Rust future continuations
+internal object uniffiRustFutureContinuationCallbackImpl: UniffiRustFutureContinuationCallback {
+    override fun callback(data: Long, pollResult: Byte) {
+        uniffiContinuationHandleMap.remove(data).resume(pollResult)
+    }
+}
+
+internal suspend fun<T, F, E: kotlin.Exception> uniffiRustCallAsync(
+    rustFuture: Long,
+    pollFunc: (Long, UniffiRustFutureContinuationCallback, Long) -> Unit,
+    // Takes a pointer to the call status, see `UniffiRustCallStatusBuffer`.
+    completeFunc: (Long, Pointer) -> F,
+    freeFunc: (Long) -> Unit,
+    liftFunc: (F) -> T,
+    errorHandler: UniffiRustCallStatusErrorHandler<E>
+): T {
+    try {
+        do {
+            val pollResult = suspendCancellableCoroutine<Byte> { continuation ->
+                pollFunc(
+                    rustFuture,
+                    uniffiRustFutureContinuationCallbackImpl,
+                    uniffiContinuationHandleMap.insert(continuation)
+                )
+            }
+        } while (pollResult != UNIFFI_RUST_FUTURE_POLL_READY);
+
+        // Polling takes no call status. Completing does, and runs on whichever thread resumed
+        // this coroutine. That's fine: the call doesn't suspend, so it acquires and releases a
+        // status buffer of that thread around a single synchronous FFI call.
+        return liftFunc(
+            uniffiRustCallWithError(errorHandler, { status -> completeFunc(rustFuture, status) })
+        )
+    } finally {
+        freeFunc(rustFuture)
+    }
+}
 
 // Public interface members begin here.
 
@@ -1016,4 +1090,142 @@ public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
         buf.put(byteBuf)
     }
 }
+
+
+
+
+
+sealed class FfiMatrixException: kotlin.Exception() {
+    
+    class Init(
+        
+        val v1: kotlin.String
+        ) : FfiMatrixException() {
+        override val message
+            get() = "v1=${ v1 }"
+    }
+    
+    class Io(
+        
+        val v1: kotlin.String
+        ) : FfiMatrixException() {
+        override val message
+            get() = "v1=${ v1 }"
+    }
+    
+
+     fun `uiMessage`(): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_matrix_logic_fn_method_ffimatrixerror_ui_message(FfiConverterTypeFfiMatrixError.lower(this),
+        _status)
+}
+    )
+    }
+    
+
+    
+
+
+    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<FfiMatrixException> {
+        override fun lift(error_buf: RustBuffer.ByValue): FfiMatrixException = FfiConverterTypeFfiMatrixError.lift(error_buf)
+    }
+
+    
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixException> {
+    override fun read(buf: ByteBuffer): FfiMatrixException {
+        
+
+        return when(buf.getInt()) {
+            1 -> FfiMatrixException.Init(
+                FfiConverterString.read(buf),
+                )
+            2 -> FfiMatrixException.Io(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
+        }
+    }
+
+    override fun allocationSize(value: FfiMatrixException): ULong {
+        return when(value) {
+            is FfiMatrixException.Init -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.v1)
+            )
+            is FfiMatrixException.Io -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.v1)
+            )
+        }
+    }
+
+    override fun write(value: FfiMatrixException, buf: ByteBuffer) {
+        when(value) {
+            is FfiMatrixException.Init -> {
+                buf.putInt(1)
+                FfiConverterString.write(value.v1, buf)
+                Unit
+            }
+            is FfiMatrixException.Io -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.v1, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
+    }
+
+}
+
+
+
+
+
+
+
+
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `ffiInitApp`(`path`: kotlin.String) {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_ffiinitapp(
+        FfiConverterString.lower(`path`),),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
+        // lift function
+        { },
+        
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
+ fun `ffiLog`(`message`: kotlin.String)
+        = 
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_matrix_logic_fn_func_ffi_log(
+    
+        
+        FfiConverterString.lower(`message`),_status)
+}
+    
+    
+ fun `ffiVersion`(): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_matrix_logic_fn_func_ffi_version(
+    
+        _status)
+}
+    )
+    }
+    
+
 
