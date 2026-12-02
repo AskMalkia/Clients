@@ -1,3 +1,5 @@
+package matrix.units.askmalkia
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -18,12 +20,13 @@ import java.util.Locale
 enum class DownloadStatus {
     IDLE,
     DOWNLOADING,
+    VERIFYING,
     COMPLETED,
     ERROR
 }
 
 data class DownloadUiState(
-    val fileName: String = "500MB.bin",
+    val fileName: String = "MiniCPM5 2B.GGUF (1.45GB)",
     val status: DownloadStatus = DownloadStatus.IDLE,
     val downloadedBytes: Long = 0L,
     val totalBytes: Long? = null,
@@ -34,6 +37,7 @@ data class DownloadUiState(
             status == DownloadStatus.COMPLETED -> 1f
             totalBytes != null && totalBytes > 0L ->
                 (downloadedBytes.toFloat() / totalBytes.toFloat()).coerceIn(0f, 1f)
+
             else -> 0f
         }
 
@@ -41,40 +45,18 @@ data class DownloadUiState(
         get() = (progress * 100).toInt()
 }
 
-// Replace these FFI types with your generated UniFFI / JNI bindings
-interface DownloadProgressListener {
-    fun onProgress(downloadedBytes: Long, totalBytes: Long?)
-    fun onComplete()
-    fun onError(message: String)
-}
-
-interface DownloadHandle {
-    fun cancel()
-}
-
-interface RustHttpDownloaderBridge {
-    fun createHandle(): DownloadHandle
-    fun downloadFile(
-        url: String,
-        outputPath: String,
-        handle: DownloadHandle,
-        listener: DownloadProgressListener
-    )
-}
-
 class DownloadController(
-    private val downloader: RustHttpDownloaderBridge
+    private val downloader: RustHttpDownloader
 ) {
     private val _uiState = MutableStateFlow(DownloadUiState())
     val uiState: StateFlow<DownloadUiState> = _uiState.asStateFlow()
 
     private var activeHandle: DownloadHandle? = null
 
-    fun startDownload(
-        url: String = "https://link.testfile.org/500MB",
-        outputPath: String = "/data/local/tmp/500MB.bin"
-    ) {
+    fun startDownload() {
         activeHandle?.cancel()
+        activeHandle?.destroy()
+
         val handle = downloader.createHandle()
         activeHandle = handle
 
@@ -82,7 +64,6 @@ class DownloadController(
         val minIntervalNs = 50_000_000L // ~20 Hz max UI updates
 
         _uiState.value = DownloadUiState(
-            fileName = outputPath.substringAfterLast('/'),
             status = DownloadStatus.DOWNLOADING,
             downloadedBytes = 0L,
             totalBytes = null,
@@ -90,8 +71,6 @@ class DownloadController(
         )
 
         downloader.downloadFile(
-            url = url,
-            outputPath = outputPath,
             handle = handle,
             listener = object : DownloadProgressListener {
                 override fun onProgress(downloadedBytes: Long, totalBytes: Long?) {
@@ -119,6 +98,13 @@ class DownloadController(
                     }
                 }
 
+                override fun onVerifying() {
+                    _uiState.update { current ->
+                        if (current.status == DownloadStatus.IDLE) current
+                        else current.copy(status = DownloadStatus.VERIFYING)
+                    }
+                }
+
                 override fun onError(message: String) {
                     activeHandle = null
                     _uiState.update { current ->
@@ -134,6 +120,7 @@ class DownloadController(
 
     fun cancelDownload() {
         activeHandle?.cancel()
+        activeHandle?.destroy()
         activeHandle = null
         _uiState.update { current ->
             current.copy(
@@ -146,6 +133,7 @@ class DownloadController(
 
     fun resetDownload() {
         activeHandle?.cancel()
+        activeHandle?.destroy()
         activeHandle = null
         _uiState.value = DownloadUiState(
             fileName = _uiState.value.fileName,
@@ -155,14 +143,18 @@ class DownloadController(
 }
 
 @Composable
-fun DownloaderScreen(controller: DownloadController) {
+fun DownloaderScreen(
+    controller: DownloadController,
+    modifier: Modifier = Modifier
+) {
     val uiState by controller.uiState.collectAsState()
 
     StreamingDownloaderCard(
         uiState = uiState,
         onStartClick = { controller.startDownload() },
         onCancelClick = { controller.cancelDownload() },
-        onResetClick = { controller.resetDownload() }
+        onResetClick = { controller.resetDownload() },
+        modifier = modifier
     )
 }
 
@@ -223,18 +215,24 @@ fun StreamingDownloaderCard(
                     overflow = TextOverflow.Ellipsis
                 )
 
-                val subtitle = when (uiState.status) {
+                val subtitle: String = when (uiState.status) {
                     DownloadStatus.IDLE ->
                         uiState.totalBytes?.let { formatBytes(it) } ?: "Ready to download"
+
                     DownloadStatus.DOWNLOADING -> {
                         val downloaded = formatBytes(uiState.downloadedBytes)
                         val total = uiState.totalBytes?.let { " / ${formatBytes(it)}" } ?: ""
                         "$downloaded$total"
                     }
+
+                    DownloadStatus.VERIFYING ->
+                        "Verifying download..."
+
                     DownloadStatus.COMPLETED ->
                         "Completed (${formatBytes(uiState.downloadedBytes)})"
+
                     DownloadStatus.ERROR ->
-                        uiState.errorMessage ?: "Download error"
+                        uiState.errorMessage?.takeIf { it.isNotBlank() } ?: "Download error"
                 }
 
                 Text(
@@ -282,7 +280,6 @@ fun StreamingDownloaderCard(
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                             } else {
-                                // Indeterminate ring when Content-Length is unknown
                                 CircularProgressIndicator(
                                     modifier = Modifier.fillMaxSize(),
                                     color = MaterialTheme.colorScheme.secondary,
@@ -301,6 +298,9 @@ fun StreamingDownloaderCard(
                         }
                     }
                 }
+
+                DownloadStatus.VERIFYING ->
+                    "Verifying download..."
 
                 DownloadStatus.COMPLETED -> {
                     TextButton(onClick = onResetClick) {
@@ -331,7 +331,7 @@ fun StreamingDownloaderCardPreview() {
     MaterialTheme {
         StreamingDownloaderCard(
             uiState = DownloadUiState(
-                fileName = "500MB.bin",
+                fileName = "MiniCPM5",
                 status = DownloadStatus.DOWNLOADING,
                 downloadedBytes = 190_000_000L,
                 totalBytes = 524_288_000L
