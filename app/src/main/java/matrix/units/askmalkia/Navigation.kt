@@ -24,7 +24,14 @@ import kotlinx.serialization.Serializable
 import matrix.units.askmalkia.components.CenteredColumn
 
 @Serializable
-object DashboardRoute
+object RouteDashboard
+
+@Serializable
+object RouteDownloadLLM
+
+@Serializable
+object RouteChat
+
 
 @Serializable
 data class ErrorRoute(
@@ -44,10 +51,18 @@ fun AppNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = DashboardRoute,
+        startDestination = RouteDashboard,
     ) {
-        composable<DashboardRoute> {
+        composable<RouteDashboard> {
             DashboardScreen(mainActivity, navController)
+        }
+
+        composable<RouteDownloadLLM> {
+            ShowDownloadScreen(mainActivity, navController)
+        }
+
+        composable<RouteChat> {
+            ChatScreen(mainActivity, navController)
         }
 
         composable<ErrorRoute> { backStackEntry ->
@@ -66,17 +81,35 @@ fun AppNavigation(
 
 @Composable
 fun DashboardScreen(mainActivity: MainActivity, navController: NavController) {
-    val controller = remember {
+    CenteredColumn(content = {
+        Text("Dashboard >>>>>>")
+        Spacer(Modifier.height(20.dp))
+
+        VerifyExistingFileScreen(navController = navController)
+    })
+}
+
+
+@Composable
+fun ShowDownloadScreen(mainActivity: MainActivity, navController: NavController) {
+    val downloadController = remember {
         DownloadController(
             downloader = RustHttpDownloader()
         )
     }
 
-
     CenteredColumn(content = {
-        Text("Dashboard")
         Spacer(Modifier.height(20.dp))
 
-        DownloaderScreen(controller = controller)
+        DownloaderScreen(
+            controller = downloadController,
+            onNavigateToDashboard = {
+                navController.navigate(RouteDashboard) {
+                    popUpTo(RouteDownloadLLM) { inclusive = true }
+                }
+            },
+            navController = navController
+        )
+
     })
 }

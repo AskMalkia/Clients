@@ -11,6 +11,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -145,16 +146,26 @@ class DownloadController(
 @Composable
 fun DownloaderScreen(
     controller: DownloadController,
-    modifier: Modifier = Modifier
+    onNavigateToDashboard: () -> Unit,
+    modifier: Modifier = Modifier,
+    navController: NavController
 ) {
     val uiState by controller.uiState.collectAsState()
+    val currentOnNavigate by rememberUpdatedState(onNavigateToDashboard)
+
+    LaunchedEffect(uiState.status) {
+        if (uiState.status == DownloadStatus.COMPLETED) {
+            currentOnNavigate()
+        }
+    }
 
     StreamingDownloaderCard(
         uiState = uiState,
         onStartClick = { controller.startDownload() },
         onCancelClick = { controller.cancelDownload() },
         onResetClick = { controller.resetDownload() },
-        modifier = modifier
+        modifier = modifier,
+        navController
     )
 }
 
@@ -164,7 +175,8 @@ fun StreamingDownloaderCard(
     onStartClick: () -> Unit,
     onCancelClick: () -> Unit,
     onResetClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    navController: NavController
 ) {
     val animatedProgress by animateFloatAsState(
         targetValue = uiState.progress,
@@ -299,16 +311,19 @@ fun StreamingDownloaderCard(
                     }
                 }
 
-                DownloadStatus.VERIFYING ->
-                    "Verifying download..."
+                DownloadStatus.VERIFYING -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(36.dp),
+                        color = MaterialTheme.colorScheme.secondary,
+                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                        strokeWidth = 4.dp,
+                        strokeCap = StrokeCap.Round
+                    )
+                }
 
                 DownloadStatus.COMPLETED -> {
-                    TextButton(onClick = onResetClick) {
-                        Text(
-                            text = "Done",
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold
-                        )
+                    navController.navigate(RouteChat) {
+                        popUpTo(0) { inclusive = true }
                     }
                 }
             }
@@ -322,23 +337,5 @@ private fun formatBytes(bytes: Long): String {
         String.format(Locale.US, "%.2f GB", mb / 1024.0)
     } else {
         String.format(Locale.US, "%.1f MB", mb)
-    }
-}
-
-@Preview(showBackground = true)
-@Composable
-fun StreamingDownloaderCardPreview() {
-    MaterialTheme {
-        StreamingDownloaderCard(
-            uiState = DownloadUiState(
-                fileName = "MiniCPM5",
-                status = DownloadStatus.DOWNLOADING,
-                downloadedBytes = 190_000_000L,
-                totalBytes = 524_288_000L
-            ),
-            onStartClick = {},
-            onCancelClick = {},
-            onResetClick = {}
-        )
     }
 }

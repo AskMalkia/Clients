@@ -780,6 +780,8 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_matrix_logic_checksum_func_verify_existing_file(
+    ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_init_app(
     ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_log(
@@ -856,6 +858,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_matrix_logic_fn_method_ffimatrixerror_ui_message(`ptr`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_matrix_logic_fn_func_verify_existing_file(
+    ): Long
     external fun uniffi_matrix_logic_fn_func_ffi_init_app(`path`: RustBuffer.ByValue,
     ): Long
     external fun uniffi_matrix_logic_fn_func_ffi_log(`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -981,6 +985,9 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_matrix_logic_checksum_func_verify_existing_file() and 0xFFFF) != 59038) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_init_app() and 0xFFFF) != 59761) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2303,6 +2310,12 @@ sealed class FfiMatrixException: kotlin.Exception() {
             get() = "v1=${ v1 }"
     }
     
+    class Action(
+        ) : FfiMatrixException() {
+        override val message
+            get() = ""
+    }
+    
 
      fun `uiMessage`(): kotlin.String {
             return FfiConverterString.lift(
@@ -2341,6 +2354,7 @@ public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixE
             3 -> FfiMatrixException.Http(
                 FfiConverterString.read(buf),
                 )
+            4 -> FfiMatrixException.Action()
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
     }
@@ -2362,6 +2376,10 @@ public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixE
                 4UL
                 + FfiConverterString.allocationSize(value.v1)
             )
+            is FfiMatrixException.Action -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
         }
     }
 
@@ -2380,6 +2398,10 @@ public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixE
             is FfiMatrixException.Http -> {
                 buf.putInt(3)
                 FfiConverterString.write(value.v1, buf)
+                Unit
+            }
+            is FfiMatrixException.Action -> {
+                buf.putInt(4)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -2425,6 +2447,22 @@ public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
 
 
 
+
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `verifyExistingFile`() {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_verify_existing_file(),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
+        // lift function
+        { },
+        
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
 
     @Throws(FfiMatrixException::class)
     @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
