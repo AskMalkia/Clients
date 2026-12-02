@@ -62,7 +62,7 @@ fun AppNavigation(
         }
 
         composable<RouteChat> {
-            ChatScreen(mainActivity, navController)
+            ChatScreen(mainActivity = mainActivity, navController = navController)
         }
 
         composable<ErrorRoute> { backStackEntry ->
