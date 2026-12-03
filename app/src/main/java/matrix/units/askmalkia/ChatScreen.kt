@@ -188,6 +188,35 @@ private fun MessageBubble(
     message: ChatMessage,
     isStreaming: Boolean
 ) {
+    if (message.role == ChatRole.TOOL) {
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center
+        ) {
+            Surface(
+                modifier = Modifier.widthIn(max = 320.dp),
+                shape = RoundedCornerShape(10.dp),
+                color = if (message.isError) {
+                    MaterialTheme.colorScheme.errorContainer
+                } else {
+                    MaterialTheme.colorScheme.secondaryContainer
+                },
+                contentColor = if (message.isError) {
+                    MaterialTheme.colorScheme.onErrorContainer
+                } else {
+                    MaterialTheme.colorScheme.onSecondaryContainer
+                }
+            ) {
+                Text(
+                    text = message.text,
+                    style = MaterialTheme.typography.labelSmall,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+            }
+        }
+        return
+    }
+
     val isUser = message.role == ChatRole.USER
     val alignment = if (isUser) Alignment.CenterEnd else Alignment.CenterStart
     val containerColor = if (isUser) {
@@ -309,13 +338,15 @@ private fun ChatInputBar(
 
 enum class ChatRole {
     USER,
-    ASSISTANT
+    ASSISTANT,
+    TOOL
 }
 
 data class ChatMessage(
     val id: String = UUID.randomUUID().toString(),
     val role: ChatRole,
-    val text: String
+    val text: String,
+    val isError: Boolean = false
 )
 
 data class ChatUiState(
@@ -346,6 +377,7 @@ class FfiChatController(
                 runCatching {
                     startChat(
                         sessionId = sessionId,
+                        extensionName = extensionName,
                         listener = this@FfiChatController
                     )
                 }
@@ -455,6 +487,30 @@ class FfiChatController(
             }
 
             current.copy(messages = nextMessages)
+        }
+    }
+
+    override fun onToolCall(name: String) {
+        _uiState.update { current ->
+            current.copy(
+                messages = current.messages + ChatMessage(
+                    role = ChatRole.TOOL,
+                    text = "Calling $name..."
+                )
+            )
+        }
+    }
+
+    override fun onToolResult(name: String, result: String, failed: Boolean) {
+        val label = if (failed) "$name failed: $result" else "$name -> $result"
+        _uiState.update { current ->
+            current.copy(
+                messages = current.messages + ChatMessage(
+                    role = ChatRole.TOOL,
+                    text = label,
+                    isError = failed
+                )
+            )
         }
     }
 

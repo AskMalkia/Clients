@@ -722,12 +722,18 @@ internal interface UniffiCallbackInterfaceChatListenerMethod1 : com.sun.jna.Call
     fun callback(`uniffiHandle`: Long,`text`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceChatListenerMethod2 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`chunk`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceChatListenerMethod3 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+    fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`result`: RustBuffer.ByValue,`failed`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceChatListenerMethod4 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`chunk`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceChatListenerMethod5 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
+internal interface UniffiCallbackInterfaceChatListenerMethod6 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
 internal interface UniffiCallbackInterfaceDownloadProgressListenerMethod0 : com.sun.jna.Callback {
@@ -742,31 +748,37 @@ internal interface UniffiCallbackInterfaceDownloadProgressListenerMethod2 : com.
 internal interface UniffiCallbackInterfaceDownloadProgressListenerMethod3 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "onGreeting", "onUser", "onAssistantChunk", "onAssistantDone", "onError")
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "onGreeting", "onUser", "onToolCall", "onToolResult", "onAssistantChunk", "onAssistantDone", "onError")
 internal open class UniffiVTableCallbackInterfaceChatListener(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
     @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
     @JvmField internal var `onGreeting`: UniffiCallbackInterfaceChatListenerMethod0? = null,
     @JvmField internal var `onUser`: UniffiCallbackInterfaceChatListenerMethod1? = null,
-    @JvmField internal var `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod2? = null,
-    @JvmField internal var `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod3? = null,
-    @JvmField internal var `onError`: UniffiCallbackInterfaceChatListenerMethod4? = null,
+    @JvmField internal var `onToolCall`: UniffiCallbackInterfaceChatListenerMethod2? = null,
+    @JvmField internal var `onToolResult`: UniffiCallbackInterfaceChatListenerMethod3? = null,
+    @JvmField internal var `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod4? = null,
+    @JvmField internal var `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod5? = null,
+    @JvmField internal var `onError`: UniffiCallbackInterfaceChatListenerMethod6? = null,
 ) : Structure() {
     class UniffiByValue(
         `uniffiFree`: UniffiCallbackInterfaceFree? = null,
         `uniffiClone`: UniffiCallbackInterfaceClone? = null,
         `onGreeting`: UniffiCallbackInterfaceChatListenerMethod0? = null,
         `onUser`: UniffiCallbackInterfaceChatListenerMethod1? = null,
-        `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod2? = null,
-        `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod3? = null,
-        `onError`: UniffiCallbackInterfaceChatListenerMethod4? = null,
-    ): UniffiVTableCallbackInterfaceChatListener(`uniffiFree`,`uniffiClone`,`onGreeting`,`onUser`,`onAssistantChunk`,`onAssistantDone`,`onError`,), Structure.ByValue
+        `onToolCall`: UniffiCallbackInterfaceChatListenerMethod2? = null,
+        `onToolResult`: UniffiCallbackInterfaceChatListenerMethod3? = null,
+        `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod4? = null,
+        `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod5? = null,
+        `onError`: UniffiCallbackInterfaceChatListenerMethod6? = null,
+    ): UniffiVTableCallbackInterfaceChatListener(`uniffiFree`,`uniffiClone`,`onGreeting`,`onUser`,`onToolCall`,`onToolResult`,`onAssistantChunk`,`onAssistantDone`,`onError`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceChatListener) {
         `uniffiFree` = other.`uniffiFree`
         `uniffiClone` = other.`uniffiClone`
         `onGreeting` = other.`onGreeting`
         `onUser` = other.`onUser`
+        `onToolCall` = other.`onToolCall`
+        `onToolResult` = other.`onToolResult`
         `onAssistantChunk` = other.`onAssistantChunk`
         `onAssistantDone` = other.`onAssistantDone`
         `onError` = other.`onError`
@@ -852,6 +864,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_matrix_logic_checksum_method_chatlistener_on_user(
     ): Int
+    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_tool_call(
+    ): Int
+    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_tool_result(
+    ): Int
     external fun uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_chunk(
     ): Int
     external fun uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_done(
@@ -907,6 +923,10 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_matrix_logic_fn_method_chatlistener_on_user(`ptr`: Long,`text`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_matrix_logic_fn_method_chatlistener_on_tool_call(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_matrix_logic_fn_method_chatlistener_on_tool_result(`ptr`: Long,`name`: RustBuffer.ByValue,`result`: RustBuffer.ByValue,`failed`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_matrix_logic_fn_method_chatlistener_on_assistant_chunk(`ptr`: Long,`chunk`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_matrix_logic_fn_method_chatlistener_on_assistant_done(`ptr`: Long,uniffi_out_err: Pointer, 
@@ -949,7 +969,7 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_matrix_logic_fn_func_send_chat_message(`sessionId`: RustBuffer.ByValue,`prompt`: RustBuffer.ByValue,`enableThinking`: Byte,`listener`: Long,
     ): Long
-    external fun uniffi_matrix_logic_fn_func_start_chat(`sessionId`: RustBuffer.ByValue,`listener`: Long,
+    external fun uniffi_matrix_logic_fn_func_start_chat(`sessionId`: RustBuffer.ByValue,`extensionName`: RustBuffer.ByValue,`listener`: Long,
     ): Long
     external fun uniffi_matrix_logic_fn_func_verify_existing_file(
     ): Long
@@ -1092,7 +1112,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_matrix_logic_checksum_func_send_chat_message() and 0xFFFF) != 59682) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_func_start_chat() and 0xFFFF) != 57306) {
+    if ((lib.uniffi_matrix_logic_checksum_func_start_chat() and 0xFFFF) != 10728) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_func_verify_existing_file() and 0xFFFF) != 59038) {
@@ -1125,13 +1145,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_user() and 0xFFFF) != 60022) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_chunk() and 0xFFFF) != 14910) {
+    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_tool_call() and 0xFFFF) != 58105) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_done() and 0xFFFF) != 29726) {
+    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_tool_result() and 0xFFFF) != 35595) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_error() and 0xFFFF) != 14951) {
+    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_chunk() and 0xFFFF) != 14931) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_done() and 0xFFFF) != 57988) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_error() and 0xFFFF) != 2909) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_method_downloadhandle_cancel() and 0xFFFF) != 6457) {
@@ -1595,6 +1621,10 @@ public interface ChatListener {
     
     fun `onUser`(`text`: kotlin.String)
     
+    fun `onToolCall`(`name`: kotlin.String)
+    
+    fun `onToolResult`(`name`: kotlin.String, `result`: kotlin.String, `failed`: kotlin.Boolean)
+    
     fun `onAssistantChunk`(`chunk`: kotlin.String)
     
     fun `onAssistantDone`()
@@ -1736,6 +1766,34 @@ open class ChatListenerImpl: Disposable, AutoCloseable, ChatListener
     
     
 
+    override fun `onToolCall`(`name`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_tool_call(
+        it,
+        
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    
+    
+
+    override fun `onToolResult`(`name`: kotlin.String, `result`: kotlin.String, `failed`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_tool_result(
+        it,
+        
+        FfiConverterString.lower(`name`),
+        FfiConverterString.lower(`result`),
+        FfiConverterBoolean.lower(`failed`),_status)
+}
+    }
+    
+    
+
     override fun `onAssistantChunk`(`chunk`: kotlin.String)
         = 
     callWithHandle {
@@ -1816,7 +1874,33 @@ internal object uniffiCallbackInterfaceChatListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod2 {
+    internal object `onToolCall`: UniffiCallbackInterfaceChatListenerMethod2 {
+        override fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onToolCall`(
+                    FfiConverterString.lift(`name`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `onToolResult`: UniffiCallbackInterfaceChatListenerMethod3 {
+        override fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`result`: RustBuffer.ByValue,`failed`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onToolResult`(
+                    FfiConverterString.lift(`name`),
+                    FfiConverterString.lift(`result`),
+                    FfiConverterBoolean.lift(`failed`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+    internal object `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod4 {
         override fun callback(`uniffiHandle`: Long,`chunk`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -1828,7 +1912,7 @@ internal object uniffiCallbackInterfaceChatListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod3 {
+    internal object `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod5 {
         override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -1839,7 +1923,7 @@ internal object uniffiCallbackInterfaceChatListener {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
-    internal object `onError`: UniffiCallbackInterfaceChatListenerMethod4 {
+    internal object `onError`: UniffiCallbackInterfaceChatListenerMethod6 {
         override fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
             val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
             val makeCall = { ->
@@ -1869,6 +1953,8 @@ internal object uniffiCallbackInterfaceChatListener {
         uniffiClone,
         `onGreeting`,
         `onUser`,
+        `onToolCall`,
+        `onToolResult`,
         `onAssistantChunk`,
         `onAssistantDone`,
         `onError`,
@@ -3209,10 +3295,11 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
     @Throws(FfiChatException::class)
     @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-     suspend fun `startChat`(`sessionId`: kotlin.String, `listener`: ChatListener) {
+     suspend fun `startChat`(`sessionId`: kotlin.String, `extensionName`: kotlin.String?, `listener`: ChatListener) {
         return uniffiRustCallAsync(
         UniffiLib.uniffi_matrix_logic_fn_func_start_chat(
         FfiConverterString.lower(`sessionId`),
+        FfiConverterOptionalString.lower(`extensionName`),
         FfiConverterTypeChatListener.lower(`listener`),),
         { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
         { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
