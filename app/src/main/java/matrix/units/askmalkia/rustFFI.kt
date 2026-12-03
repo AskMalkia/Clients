@@ -840,6 +840,14 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_version(
     ): Int
+    external fun uniffi_matrix_logic_checksum_func_download_plugin(
+    ): Int
+    external fun uniffi_matrix_logic_checksum_func_get_extension_description(
+    ): Int
+    external fun uniffi_matrix_logic_checksum_func_list_extensions(
+    ): Int
+    external fun uniffi_matrix_logic_checksum_func_load_extensions(
+    ): Int
     external fun uniffi_matrix_logic_checksum_method_chatlistener_on_greeting(
     ): Int
     external fun uniffi_matrix_logic_checksum_method_chatlistener_on_user(
@@ -951,6 +959,14 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_matrix_logic_fn_func_ffi_version(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_matrix_logic_fn_func_download_plugin(`url`: RustBuffer.ByValue,
+    ): Long
+    external fun uniffi_matrix_logic_fn_func_get_extension_description(`pluginName`: RustBuffer.ByValue,
+    ): Long
+    external fun uniffi_matrix_logic_fn_func_list_extensions(
+    ): Long
+    external fun uniffi_matrix_logic_fn_func_load_extensions(
+    ): Long
     external fun ffi_matrix_logic_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_matrix_logic_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer, 
@@ -1089,6 +1105,18 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_version() and 0xFFFF) != 60393) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_download_plugin() and 0xFFFF) != 9972) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_get_extension_description() and 0xFFFF) != 11001) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_list_extensions() and 0xFFFF) != 18252) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_load_extensions() and 0xFFFF) != 16134) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_greeting() and 0xFFFF) != 11962) {
@@ -2936,6 +2964,14 @@ sealed class FfiMatrixException: kotlin.Exception() {
             get() = ""
     }
     
+    class Extension(
+        
+        val v1: kotlin.String
+        ) : FfiMatrixException() {
+        override val message
+            get() = "v1=${ v1 }"
+    }
+    
 
      fun `uiMessage`(): kotlin.String {
             return FfiConverterString.lift(
@@ -2975,6 +3011,9 @@ public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixE
                 FfiConverterString.read(buf),
                 )
             4 -> FfiMatrixException.Action()
+            5 -> FfiMatrixException.Extension(
+                FfiConverterString.read(buf),
+                )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
     }
@@ -3000,6 +3039,11 @@ public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixE
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
             )
+            is FfiMatrixException.Extension -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.v1)
+            )
         }
     }
 
@@ -3022,6 +3066,11 @@ public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixE
             }
             is FfiMatrixException.Action -> {
                 buf.putInt(4)
+                Unit
+            }
+            is FfiMatrixException.Extension -> {
+                buf.putInt(5)
+                FfiConverterString.write(value.v1, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -3057,6 +3106,66 @@ public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
         } else {
             buf.put(1)
             FfiConverterLong.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
+    override fun read(buf: ByteBuffer): kotlin.String? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterString.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.String?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterString.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.String?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
+    override fun read(buf: ByteBuffer): List<kotlin.String> {
+        val len = buf.getInt()
+        return List<kotlin.String>(len) {
+            FfiConverterString.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.String>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterString.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.String>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterString.write(it, buf)
         }
     }
 }
@@ -3168,5 +3277,68 @@ public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
     )
     }
     
+
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `downloadPlugin`(`url`: kotlin.String) : kotlin.String {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_download_plugin(
+        FfiConverterString.lower(`url`),),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
+        // lift function
+        { FfiConverterString.lift(it) },
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
+
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `getExtensionDescription`(`pluginName`: kotlin.String) : kotlin.String? {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_get_extension_description(
+        FfiConverterString.lower(`pluginName`),),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
+        // lift function
+        { FfiConverterOptionalString.lift(it) },
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
+
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `listExtensions`() : List<kotlin.String> {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_list_extensions(),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
+        // lift function
+        { FfiConverterSequenceString.lift(it) },
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
+
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `loadExtensions`() {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_load_extensions(),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
+        // lift function
+        { },
+        
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
 
 

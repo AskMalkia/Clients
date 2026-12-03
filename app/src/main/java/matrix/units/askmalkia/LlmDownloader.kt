@@ -207,7 +207,7 @@ fun StreamingDownloaderCard(
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
-                        text = "BIN",
+                        text = "GGUF",
                         style = MaterialTheme.typography.labelSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onPrimaryContainer

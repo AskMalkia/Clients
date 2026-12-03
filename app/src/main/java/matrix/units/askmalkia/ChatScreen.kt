@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,13 +64,15 @@ import java.util.UUID
 fun ChatScreen(
     mainActivity: MainActivity,
     navController: NavController,
+    extensionName: String,
     sessionId: String = remember { UUID.randomUUID().toString() },
     modifier: Modifier = Modifier
 ) {
     val scope = rememberCoroutineScope()
-    val controller = remember(sessionId) {
+    val controller = remember(sessionId, extensionName) {
         FfiChatController(
             sessionId = sessionId,
+            extensionName = extensionName,
             scope = scope
         )
     }
@@ -102,7 +105,7 @@ fun ChatScreen(
             .imePadding(),
         topBar = {
             TopAppBar(
-                title = { Text("MiniCPM5 Chat") },
+                title = { Text(text = extensionName, fontSize = 12.sp) },
                 actions = {
                     FilterChip(
                         selected = uiState.enableThinking,
@@ -326,6 +329,7 @@ data class ChatUiState(
 
 class FfiChatController(
     private val sessionId: String,
+    private val extensionName: String?,
     private val scope: CoroutineScope
 ) : ChatListener {
 

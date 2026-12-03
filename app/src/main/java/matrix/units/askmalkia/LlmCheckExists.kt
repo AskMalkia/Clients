@@ -33,7 +33,7 @@ fun VerifyExistingFileScreen(
                 verifyExistingFile()
             }
 
-            navController.navigate(RouteChat) {
+            navController.navigate(RouteListExtensions) {
                 popUpTo(0) { inclusive = true }
             }
         } catch (err: FfiMatrixException) {

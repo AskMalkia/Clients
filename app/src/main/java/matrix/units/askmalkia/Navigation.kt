@@ -29,8 +29,14 @@ object RouteDashboard
 @Serializable
 object RouteDownloadLLM
 
+
 @Serializable
-object RouteChat
+object RouteListExtensions
+
+@Serializable
+data class RouteChat(
+    val extension: String
+)
 
 
 @Serializable
@@ -57,12 +63,21 @@ fun AppNavigation(
             DashboardScreen(mainActivity, navController)
         }
 
+        composable<RouteListExtensions> {
+            PluginsListScreen(navController = navController)
+        }
+
         composable<RouteDownloadLLM> {
             ShowDownloadScreen(mainActivity, navController)
         }
 
-        composable<RouteChat> {
-            ChatScreen(mainActivity = mainActivity, navController = navController)
+        composable<RouteChat> { backStackEntry ->
+            val routeData: RouteChat = backStackEntry.toRoute()
+            ChatScreen(
+                mainActivity = mainActivity,
+                navController = navController,
+                extensionName = routeData.extension
+            )
         }
 
         composable<ErrorRoute> { backStackEntry ->
