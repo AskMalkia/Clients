@@ -38,6 +38,7 @@ class MainActivity : ComponentActivity() {
                     innerPadding;
 
                     Surface(color = MaterialTheme.colorScheme.background) {
+
                         Init(mainActivity = rootActivity, innerPadding)
                     }
                 }

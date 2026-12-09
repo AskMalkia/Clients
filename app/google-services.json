@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "753671630934",
+    "project_id": "askmalkia",
+    "storage_bucket": "askmalkia.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:753671630934:android:71405814406016f7bb4bf7",
+        "android_client_info": {
+          "package_name": "matrix.units.askmalkia"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCBV1RS2MB-UP_RTbP4Op_2g3w-yWkA99o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
