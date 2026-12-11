@@ -1,0 +1,9 @@
+package matrix-units:harness@0.1.1;
+
+interface host {
+    print: func(message: string);
+
+    log: func(level: u8, message: string);
+
+    get-wallet: func() -> list<u8>;
+}

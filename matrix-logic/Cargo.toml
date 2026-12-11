@@ -1,0 +1,43 @@
+[package]
+name = "matrix-logic"
+version = "0.1.0"
+authors = ["448-OG <superuser@488.africa>"]
+edition = "2024"
+license-file = "LICENSE"
+description = "Matrix Runtime"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+name = "matrix_logic"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+
+[dependencies]
+uniffi = { version = "0.33.0", features = ["cli"] }
+android_log-sys = "0.3.2"
+thiserror = "2.0.21"
+tokio = {version = "1.54.1", features = ["rt", "rt-multi-thread" ], default-features = false}
+reqwest = {version = "0.13.5", features = ["http2", "stream", "rustls", "json"]}
+futures-util = "0.3.34"
+arc-swap = "1.9.5"
+camino = "1.2.6"
+tracing = "0.1.44"
+async-fs = "2.2.0"
+futures-lite = "2.6.1"
+webpki-root-certs = "1.0.12"
+blake3 = {version = "1.8.9", features = ["mmap", "rayon", "zeroize"]}
+blocking = "1.7.0"
+async-dup = "1.2.4"
+async-lock = "3.5.0"
+# wasmtime = "=50.0.3"
+# wasmtime-wasi = "=50.0.3"
+# wit-bindgen = "=0.63.0"
+# wit-component = "=0.263.0"
+serde = {version   = "1.0.230", features = ["derive"]}
+# base64ct = { version = "1.8.3", features = ["std"] }
+# faster-hex = { version = "0.10.0", default-features = false, features = ["std"] }
+# bs58 = { version = "0.5.1", features = ["std"] }
+# hifitime = { version = "4.3.0", default-features = false }
+# percent-encoding = "2.3.2"

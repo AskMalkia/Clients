@@ -1,0 +1,9 @@
+package matrix-units:harness@0.1.1;
+
+// WIT treats all .wit files in a directory as one package
+
+world harness {
+    import host; // guest CALLS these; the host implements them
+
+    export guest; // guest IMPLEMENTS these; the host calls them
+}

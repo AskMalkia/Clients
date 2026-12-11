@@ -1,0 +1,7 @@
+package matrix-units:harness@0.1.1;
+
+interface guest {
+    get-extension-name: func() -> string;
+    get-extension-display-name: func() -> string;
+    get-extension-description: func() -> string;
+}
