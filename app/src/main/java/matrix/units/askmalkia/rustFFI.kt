@@ -715,104 +715,6 @@ internal open class UniffiForeignFutureResultVoid(
 internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
     fun callback(`callbackData`: Long,`result`: UniffiForeignFutureResultVoid.UniffiByValue,)
 }
-internal interface UniffiCallbackInterfaceChatListenerMethod0 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceChatListenerMethod1 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`text`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceChatListenerMethod2 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceChatListenerMethod3 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`result`: RustBuffer.ByValue,`failed`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceChatListenerMethod4 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`chunk`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceChatListenerMethod5 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceChatListenerMethod6 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceDownloadProgressListenerMethod0 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`downloadedBytes`: Long,`totalBytes`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceDownloadProgressListenerMethod1 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceDownloadProgressListenerMethod2 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-internal interface UniffiCallbackInterfaceDownloadProgressListenerMethod3 : com.sun.jna.Callback {
-    fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
-}
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "onGreeting", "onUser", "onToolCall", "onToolResult", "onAssistantChunk", "onAssistantDone", "onError")
-internal open class UniffiVTableCallbackInterfaceChatListener(
-    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
-    @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
-    @JvmField internal var `onGreeting`: UniffiCallbackInterfaceChatListenerMethod0? = null,
-    @JvmField internal var `onUser`: UniffiCallbackInterfaceChatListenerMethod1? = null,
-    @JvmField internal var `onToolCall`: UniffiCallbackInterfaceChatListenerMethod2? = null,
-    @JvmField internal var `onToolResult`: UniffiCallbackInterfaceChatListenerMethod3? = null,
-    @JvmField internal var `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod4? = null,
-    @JvmField internal var `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod5? = null,
-    @JvmField internal var `onError`: UniffiCallbackInterfaceChatListenerMethod6? = null,
-) : Structure() {
-    class UniffiByValue(
-        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
-        `uniffiClone`: UniffiCallbackInterfaceClone? = null,
-        `onGreeting`: UniffiCallbackInterfaceChatListenerMethod0? = null,
-        `onUser`: UniffiCallbackInterfaceChatListenerMethod1? = null,
-        `onToolCall`: UniffiCallbackInterfaceChatListenerMethod2? = null,
-        `onToolResult`: UniffiCallbackInterfaceChatListenerMethod3? = null,
-        `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod4? = null,
-        `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod5? = null,
-        `onError`: UniffiCallbackInterfaceChatListenerMethod6? = null,
-    ): UniffiVTableCallbackInterfaceChatListener(`uniffiFree`,`uniffiClone`,`onGreeting`,`onUser`,`onToolCall`,`onToolResult`,`onAssistantChunk`,`onAssistantDone`,`onError`,), Structure.ByValue
-
-   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceChatListener) {
-        `uniffiFree` = other.`uniffiFree`
-        `uniffiClone` = other.`uniffiClone`
-        `onGreeting` = other.`onGreeting`
-        `onUser` = other.`onUser`
-        `onToolCall` = other.`onToolCall`
-        `onToolResult` = other.`onToolResult`
-        `onAssistantChunk` = other.`onAssistantChunk`
-        `onAssistantDone` = other.`onAssistantDone`
-        `onError` = other.`onError`
-    }
-
-}
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "onProgress", "onVerifying", "onComplete", "onError")
-internal open class UniffiVTableCallbackInterfaceDownloadProgressListener(
-    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
-    @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
-    @JvmField internal var `onProgress`: UniffiCallbackInterfaceDownloadProgressListenerMethod0? = null,
-    @JvmField internal var `onVerifying`: UniffiCallbackInterfaceDownloadProgressListenerMethod1? = null,
-    @JvmField internal var `onComplete`: UniffiCallbackInterfaceDownloadProgressListenerMethod2? = null,
-    @JvmField internal var `onError`: UniffiCallbackInterfaceDownloadProgressListenerMethod3? = null,
-) : Structure() {
-    class UniffiByValue(
-        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
-        `uniffiClone`: UniffiCallbackInterfaceClone? = null,
-        `onProgress`: UniffiCallbackInterfaceDownloadProgressListenerMethod0? = null,
-        `onVerifying`: UniffiCallbackInterfaceDownloadProgressListenerMethod1? = null,
-        `onComplete`: UniffiCallbackInterfaceDownloadProgressListenerMethod2? = null,
-        `onError`: UniffiCallbackInterfaceDownloadProgressListenerMethod3? = null,
-    ): UniffiVTableCallbackInterfaceDownloadProgressListener(`uniffiFree`,`uniffiClone`,`onProgress`,`onVerifying`,`onComplete`,`onError`,), Structure.ByValue
-
-   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceDownloadProgressListener) {
-        `uniffiFree` = other.`uniffiFree`
-        `uniffiClone` = other.`uniffiClone`
-        `onProgress` = other.`onProgress`
-        `onVerifying` = other.`onVerifying`
-        `onComplete` = other.`onComplete`
-        `onError` = other.`onError`
-    }
-
-}
 
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
@@ -838,57 +740,21 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
-    external fun uniffi_matrix_logic_checksum_func_close_chat(
+    external fun uniffi_matrix_logic_checksum_func_ffi_get_server_uri(
     ): Int
-    external fun uniffi_matrix_logic_checksum_func_send_chat_message(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_func_start_chat(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_func_verify_existing_file(
+    external fun uniffi_matrix_logic_checksum_func_ffi_health_check(
     ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_init_app(
     ): Int
-    external fun uniffi_matrix_logic_checksum_func_ffi_log(
+    external fun uniffi_matrix_logic_checksum_func_ffi_log_to_logcat(
     ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_version(
     ): Int
-    external fun uniffi_matrix_logic_checksum_func_download_plugin(
+    external fun uniffi_matrix_logic_checksum_method_ffifcmapiclient_delete_token(
     ): Int
-    external fun uniffi_matrix_logic_checksum_func_get_extension_description(
+    external fun uniffi_matrix_logic_checksum_method_ffifcmapiclient_register_token(
     ): Int
-    external fun uniffi_matrix_logic_checksum_func_list_extensions(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_func_load_extensions(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_greeting(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_user(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_tool_call(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_tool_result(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_chunk(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_done(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_chatlistener_on_error(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_downloadhandle_cancel(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_downloadprogresslistener_on_progress(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_downloadprogresslistener_on_verifying(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_downloadprogresslistener_on_complete(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_downloadprogresslistener_on_error(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_rusthttpdownloader_create_handle(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_method_rusthttpdownloader_download_file(
-    ): Int
-    external fun uniffi_matrix_logic_checksum_constructor_rusthttpdownloader_new(
+    external fun uniffi_matrix_logic_checksum_constructor_ffifcmapiclient_new(
     ): Int
     external fun ffi_matrix_logic_uniffi_contract_version(
     ): Int
@@ -907,86 +773,32 @@ internal object UniffiLib {
     init {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "rustFFI"))
         uniffiEnsureInitialized()
-        uniffiCallbackInterfaceChatListener.register(this)
-        uniffiCallbackInterfaceDownloadProgressListener.register(this)
         
     }
 
     internal fun ensureInitialized() = Unit
-    external fun uniffi_matrix_logic_fn_clone_chatlistener(`handle`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_matrix_logic_fn_clone_ffifcmapiclient(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_matrix_logic_fn_free_chatlistener(`handle`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_matrix_logic_fn_free_ffifcmapiclient(`handle`: Long,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_matrix_logic_fn_init_callback_vtable_chatlistener(`vtable`: UniffiVTableCallbackInterfaceChatListener,
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_chatlistener_on_greeting(`ptr`: Long,`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_chatlistener_on_user(`ptr`: Long,`text`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_chatlistener_on_tool_call(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_chatlistener_on_tool_result(`ptr`: Long,`name`: RustBuffer.ByValue,`result`: RustBuffer.ByValue,`failed`: Byte,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_chatlistener_on_assistant_chunk(`ptr`: Long,`chunk`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_chatlistener_on_assistant_done(`ptr`: Long,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_chatlistener_on_error(`ptr`: Long,`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_clone_downloadhandle(`handle`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_matrix_logic_fn_constructor_ffifcmapiclient_new(`baseUrl`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_matrix_logic_fn_free_downloadhandle(`handle`: Long,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_downloadhandle_cancel(`ptr`: Long,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_clone_downloadprogresslistener(`handle`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_matrix_logic_fn_method_ffifcmapiclient_delete_token(`ptr`: Long,`token`: RustBuffer.ByValue,
     ): Long
-    external fun uniffi_matrix_logic_fn_free_downloadprogresslistener(`handle`: Long,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_init_callback_vtable_downloadprogresslistener(`vtable`: UniffiVTableCallbackInterfaceDownloadProgressListener,
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_downloadprogresslistener_on_progress(`ptr`: Long,`downloadedBytes`: Long,`totalBytes`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_downloadprogresslistener_on_verifying(`ptr`: Long,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_downloadprogresslistener_on_complete(`ptr`: Long,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_method_downloadprogresslistener_on_error(`ptr`: Long,`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_clone_rusthttpdownloader(`handle`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_matrix_logic_fn_method_ffifcmapiclient_register_token(`ptr`: Long,`deviceId`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,`platform`: RustBuffer.ByValue,
     ): Long
-    external fun uniffi_matrix_logic_fn_free_rusthttpdownloader(`handle`: Long,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_constructor_rusthttpdownloader_new(uniffi_out_err: Pointer, 
-    ): Long
-    external fun uniffi_matrix_logic_fn_method_rusthttpdownloader_create_handle(`ptr`: Long,uniffi_out_err: Pointer, 
-    ): Long
-    external fun uniffi_matrix_logic_fn_method_rusthttpdownloader_download_file(`ptr`: Long,`handle`: Long,`listener`: Long,uniffi_out_err: Pointer, 
-    ): Unit
     external fun uniffi_matrix_logic_fn_method_ffimatrixerror_ui_message(`ptr`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_matrix_logic_fn_func_close_chat(`sessionId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
-    ): Unit
-    external fun uniffi_matrix_logic_fn_func_send_chat_message(`sessionId`: RustBuffer.ByValue,`prompt`: RustBuffer.ByValue,`enableThinking`: Byte,`listener`: Long,
-    ): Long
-    external fun uniffi_matrix_logic_fn_func_start_chat(`sessionId`: RustBuffer.ByValue,`extensionName`: RustBuffer.ByValue,`listener`: Long,
-    ): Long
-    external fun uniffi_matrix_logic_fn_func_verify_existing_file(
+    external fun uniffi_matrix_logic_fn_func_ffi_get_server_uri(`isDebug`: Byte,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_matrix_logic_fn_func_ffi_health_check(`isDebug`: Byte,
     ): Long
     external fun uniffi_matrix_logic_fn_func_ffi_init_app(`path`: RustBuffer.ByValue,
     ): Long
-    external fun uniffi_matrix_logic_fn_func_ffi_log(`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    external fun uniffi_matrix_logic_fn_func_ffi_log_to_logcat(`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_matrix_logic_fn_func_ffi_version(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_matrix_logic_fn_func_download_plugin(`url`: RustBuffer.ByValue,
-    ): Long
-    external fun uniffi_matrix_logic_fn_func_get_extension_description(`pluginName`: RustBuffer.ByValue,
-    ): Long
-    external fun uniffi_matrix_logic_fn_func_list_extensions(
-    ): Long
-    external fun uniffi_matrix_logic_fn_func_load_extensions(
-    ): Long
     external fun ffi_matrix_logic_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_matrix_logic_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer, 
@@ -1106,82 +918,28 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
-    if ((lib.uniffi_matrix_logic_checksum_func_close_chat() and 0xFFFF) != 47601) {
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_get_server_uri() and 0xFFFF) != 32134) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_func_send_chat_message() and 0xFFFF) != 59682) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_func_start_chat() and 0xFFFF) != 10728) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_func_verify_existing_file() and 0xFFFF) != 59038) {
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_health_check() and 0xFFFF) != 43965) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_init_app() and 0xFFFF) != 59761) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_func_ffi_log() and 0xFFFF) != 17076) {
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_log_to_logcat() and 0xFFFF) != 21781) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_version() and 0xFFFF) != 60393) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_func_download_plugin() and 0xFFFF) != 9972) {
+    if ((lib.uniffi_matrix_logic_checksum_method_ffifcmapiclient_delete_token() and 0xFFFF) != 62877) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_func_get_extension_description() and 0xFFFF) != 11001) {
+    if ((lib.uniffi_matrix_logic_checksum_method_ffifcmapiclient_register_token() and 0xFFFF) != 37345) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_matrix_logic_checksum_func_list_extensions() and 0xFFFF) != 18252) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_func_load_extensions() and 0xFFFF) != 16134) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_greeting() and 0xFFFF) != 11962) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_user() and 0xFFFF) != 60022) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_tool_call() and 0xFFFF) != 58105) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_tool_result() and 0xFFFF) != 35595) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_chunk() and 0xFFFF) != 14931) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_assistant_done() and 0xFFFF) != 57988) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_chatlistener_on_error() and 0xFFFF) != 2909) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_downloadhandle_cancel() and 0xFFFF) != 6457) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_downloadprogresslistener_on_progress() and 0xFFFF) != 43407) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_downloadprogresslistener_on_verifying() and 0xFFFF) != 27063) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_downloadprogresslistener_on_complete() and 0xFFFF) != 39883) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_downloadprogresslistener_on_error() and 0xFFFF) != 15866) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_rusthttpdownloader_create_handle() and 0xFFFF) != 58572) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_method_rusthttpdownloader_download_file() and 0xFFFF) != 15739) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_matrix_logic_checksum_constructor_rusthttpdownloader_new() and 0xFFFF) != 21956) {
+    if ((lib.uniffi_matrix_logic_checksum_constructor_ffifcmapiclient_new() and 0xFFFF) != 15976) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -1319,38 +1077,7 @@ object UniffiWithHandle
  *
  * @suppress
  * */
-object NoHandle// Magic number for the Rust proxy to call using the same mechanism as every other method,
-// to free the callback once it's dropped by Rust.
-internal const val IDX_CALLBACK_FREE = 0
-// Callback return codes
-internal const val UNIFFI_CALLBACK_SUCCESS = 0
-internal const val UNIFFI_CALLBACK_ERROR = 1
-internal const val UNIFFI_CALLBACK_UNEXPECTED_ERROR = 2
-
-/**
- * @suppress
- */
-public abstract class FfiConverterCallbackInterface<CallbackInterface: Any>: FfiConverter<CallbackInterface, Long> {
-    internal val handleMap = UniffiHandleMap<CallbackInterface>()
-
-    internal fun drop(handle: Long) {
-        handleMap.remove(handle)
-    }
-
-    override fun lift(value: Long): CallbackInterface {
-        return handleMap.get(value)
-    }
-
-    override fun read(buf: ByteBuffer) = lift(buf.getLong())
-
-    override fun lower(value: CallbackInterface) = handleMap.insert(value)
-
-    override fun allocationSize(value: CallbackInterface) = 8UL
-
-    override fun write(value: CallbackInterface, buf: ByteBuffer) {
-        buf.putLong(lower(value))
-    }
-}
+object NoHandle
 /**
  * The cleaner interface for Object finalization code to run.
  * This is the entry point to any implementation that we're using.
@@ -1414,29 +1141,6 @@ private class JavaLangRefCleanable(
     val cleanable: java.lang.ref.Cleaner.Cleanable
 ) : UniffiCleaner.Cleanable {
     override fun clean() = cleanable.clean()
-}
-
-/**
- * @suppress
- */
-public object FfiConverterLong: FfiConverter<Long, Long> {
-    override fun lift(value: Long): Long {
-        return value
-    }
-
-    override fun read(buf: ByteBuffer): Long {
-        return buf.getLong()
-    }
-
-    override fun lower(value: Long): Long {
-        return value
-    }
-
-    override fun allocationSize(value: Long) = 8UL
-
-    override fun write(value: Long, buf: ByteBuffer) {
-        buf.putLong(value)
-    }
 }
 
 /**
@@ -1615,26 +1319,16 @@ public object FfiConverterString: FfiConverter<String, RustBuffer.ByValue> {
 //
 
 
-public interface ChatListener {
+public interface FfiFcmApiClientInterface {
     
-    fun `onGreeting`(`message`: kotlin.String)
+    suspend fun `deleteToken`(`token`: kotlin.String)
     
-    fun `onUser`(`text`: kotlin.String)
-    
-    fun `onToolCall`(`name`: kotlin.String)
-    
-    fun `onToolResult`(`name`: kotlin.String, `result`: kotlin.String, `failed`: kotlin.Boolean)
-    
-    fun `onAssistantChunk`(`chunk`: kotlin.String)
-    
-    fun `onAssistantDone`()
-    
-    fun `onError`(`message`: kotlin.String)
+    suspend fun `registerToken`(`deviceId`: kotlin.String, `token`: kotlin.String, `platform`: kotlin.String?)
     
     companion object
 }
 
-open class ChatListenerImpl: Disposable, AutoCloseable, ChatListener
+open class FfiFcmApiClient: Disposable, AutoCloseable, FfiFcmApiClientInterface
 {
 
     @Suppress("UNUSED_PARAMETER")
@@ -1658,1151 +1352,13 @@ open class ChatListenerImpl: Disposable, AutoCloseable, ChatListener
         this.handle = 0
         this.cleanable = null
     }
-
-    protected val handle: Long
-    protected val cleanable: UniffiCleaner.Cleanable?
-
-    private val wasDestroyed = AtomicBoolean(false)
-    private val callCounter = AtomicLong(1)
-
-    /**
-     * Whether the current object has been destroyed and its reference is gone in the Rust side.
-     */
-    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
-
-    override fun destroy() {
-        // Only allow a single call to this method.
-        // TODO: maybe we should log a warning if called more than once?
-        if (this.wasDestroyed.compareAndSet(false, true)) {
-            // This decrement always matches the initial count of 1 given at creation time.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable?.clean()
-            }
-        }
-    }
-
-    @Synchronized
-    override fun close() {
-        this.destroy()
-    }
-
-    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
-        // Check and increment the call counter, to keep the object alive.
-        // This needs a compare-and-set retry loop in case of concurrent updates.
-        do {
-            val c = this.callCounter.get()
-            if (c == 0L) {
-                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
-            }
-            if (c == Long.MAX_VALUE) {
-                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
-            }
-        } while (! this.callCounter.compareAndSet(c, c + 1L))
-        // Now we can safely do the method call without the handle being freed concurrently.
-        try {
-            return block(this.uniffiCloneHandle())
-        } finally {
-            // This decrement always matches the increment we performed above.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable?.clean()
-            }
-        }
-    }
-
-    // Use a static inner class instead of a closure so as not to accidentally
-    // capture `this` as part of the cleanable's action.
-    private class UniffiCleanAction(private val handle: Long) : Runnable {
-        override fun run() {
-            if (handle == 0.toLong()) {
-                // Fake object created with `NoHandle`, don't try to free.
-                return;
-            }
-            uniffiRustCall { status ->
-                UniffiLib.uniffi_matrix_logic_fn_free_chatlistener(handle, status)
-            }
-        }
-    }
-
-    /**
-     * @suppress
-     */
-    fun uniffiCloneHandle(): Long {
-        if (handle == 0.toLong()) {
-            throw InternalException("uniffiCloneHandle() called on NoHandle object");
-        }
-        return uniffiRustCall() { status ->
-            UniffiLib.uniffi_matrix_logic_fn_clone_chatlistener(handle, status).also {
-                // Use a reachability fence to ensure this object isn't finalized while `handle` is
-                // "in-flight" to the Rust side of things.  Otherwise, it's possible that the GC could
-                // finalize this object and free the handle before Rust can clone it.
-                java.lang.ref.Reference.reachabilityFence(this)
-            }
-        }
-    }
-
-    override fun `onGreeting`(`message`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_greeting(
-        it,
-        
-        FfiConverterString.lower(`message`),_status)
-}
-    }
-    
-    
-
-    override fun `onUser`(`text`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_user(
-        it,
-        
-        FfiConverterString.lower(`text`),_status)
-}
-    }
-    
-    
-
-    override fun `onToolCall`(`name`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_tool_call(
-        it,
-        
-        FfiConverterString.lower(`name`),_status)
-}
-    }
-    
-    
-
-    override fun `onToolResult`(`name`: kotlin.String, `result`: kotlin.String, `failed`: kotlin.Boolean)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_tool_result(
-        it,
-        
-        FfiConverterString.lower(`name`),
-        FfiConverterString.lower(`result`),
-        FfiConverterBoolean.lower(`failed`),_status)
-}
-    }
-    
-    
-
-    override fun `onAssistantChunk`(`chunk`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_assistant_chunk(
-        it,
-        
-        FfiConverterString.lower(`chunk`),_status)
-}
-    }
-    
-    
-
-    override fun `onAssistantDone`()
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_assistant_done(
-        it,
-        _status)
-}
-    }
-    
-    
-
-    override fun `onError`(`message`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_chatlistener_on_error(
-        it,
-        
-        FfiConverterString.lower(`message`),_status)
-}
-    }
-    
-    
-
-    
-
-    
-
-
-    
-    
-    /**
-     * @suppress
-     */
-    companion object
-    
-}
-
-
-
-// Put the implementation in an object so we don't pollute the top-level namespace
-internal object uniffiCallbackInterfaceChatListener {
-    internal object `onGreeting`: UniffiCallbackInterfaceChatListenerMethod0 {
-        override fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onGreeting`(
-                    FfiConverterString.lift(`message`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onUser`: UniffiCallbackInterfaceChatListenerMethod1 {
-        override fun callback(`uniffiHandle`: Long,`text`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onUser`(
-                    FfiConverterString.lift(`text`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onToolCall`: UniffiCallbackInterfaceChatListenerMethod2 {
-        override fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onToolCall`(
-                    FfiConverterString.lift(`name`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onToolResult`: UniffiCallbackInterfaceChatListenerMethod3 {
-        override fun callback(`uniffiHandle`: Long,`name`: RustBuffer.ByValue,`result`: RustBuffer.ByValue,`failed`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onToolResult`(
-                    FfiConverterString.lift(`name`),
-                    FfiConverterString.lift(`result`),
-                    FfiConverterBoolean.lift(`failed`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onAssistantChunk`: UniffiCallbackInterfaceChatListenerMethod4 {
-        override fun callback(`uniffiHandle`: Long,`chunk`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onAssistantChunk`(
-                    FfiConverterString.lift(`chunk`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onAssistantDone`: UniffiCallbackInterfaceChatListenerMethod5 {
-        override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onAssistantDone`(
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onError`: UniffiCallbackInterfaceChatListenerMethod6 {
-        override fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeChatListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onError`(
-                    FfiConverterString.lift(`message`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-
-    internal object uniffiFree: UniffiCallbackInterfaceFree {
-        override fun callback(handle: Long) {
-            FfiConverterTypeChatListener.handleMap.remove(handle)
-        }
-    }
-
-    internal object uniffiClone: UniffiCallbackInterfaceClone {
-        override fun callback(handle: Long): Long {
-            return FfiConverterTypeChatListener.handleMap.clone(handle)
-        }
-    }
-
-    internal var vtable = UniffiVTableCallbackInterfaceChatListener.UniffiByValue(
-        uniffiFree,
-        uniffiClone,
-        `onGreeting`,
-        `onUser`,
-        `onToolCall`,
-        `onToolResult`,
-        `onAssistantChunk`,
-        `onAssistantDone`,
-        `onError`,
-    )
-
-    // Registers the foreign callback with the Rust side.
-    // This method is generated for each callback interface.
-    internal fun register(lib: UniffiLib) {
-        lib.uniffi_matrix_logic_fn_init_callback_vtable_chatlistener(vtable)
-    }
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeChatListener: FfiConverter<ChatListener, Long> {
-    internal val handleMap = UniffiHandleMap<ChatListener>()
-
-    override fun lower(value: ChatListener): Long {
-        if (value is ChatListenerImpl) {
-             // Rust-implemented object.  Clone the handle and return it
-            return value.uniffiCloneHandle()
-         } else {
-            // Kotlin object, generate a new vtable handle and return that.
-            return handleMap.insert(value)
-         }
-    }
-
-    override fun lift(value: Long): ChatListener {
-        if ((value and 1.toLong()) == 0.toLong()) {
-            // Rust-generated handle, construct a new class that uses the handle to implement the
-            // interface
-            return ChatListenerImpl(UniffiWithHandle, value)
-        } else {
-            // Kotlin-generated handle, get the object from the handle map
-            return handleMap.remove(value)
-        }
-    }
-
-    override fun read(buf: ByteBuffer): ChatListener {
-        return lift(buf.getLong())
-    }
-
-    override fun allocationSize(value: ChatListener) = 8UL
-
-    override fun write(value: ChatListener, buf: ByteBuffer) {
-        buf.putLong(lower(value))
-    }
-}
-
-
-// This template implements a class for working with a Rust struct via a handle
-// to the live Rust struct on the other side of the FFI.
-//
-// There's some subtlety here, because we have to be careful not to operate on a Rust
-// struct after it has been dropped, and because we must expose a public API for freeing
-// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
-//
-//   * Each instance holds an opaque handle to the underlying Rust struct.
-//     Method calls need to read this handle from the object's state and pass it in to
-//     the Rust FFI.
-//
-//   * When an instance is no longer needed, its handle should be passed to a
-//     special destructor function provided by the Rust FFI, which will drop the
-//     underlying Rust struct.
-//
-//   * Given an instance, calling code is expected to call the special
-//     `destroy` method in order to free it after use, either by calling it explicitly
-//     or by using a higher-level helper like the `use` method. Failing to do so risks
-//     leaking the underlying Rust struct.
-//
-//   * We can't assume that calling code will do the right thing, and must be prepared
-//     to handle Kotlin method calls executing concurrently with or even after a call to
-//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
-//
-//   * We must never allow Rust code to operate on the underlying Rust struct after
-//     the destructor has been called, and must never call the destructor more than once.
-//     Doing so may trigger memory unsafety.
-//
-//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
-//     is implemented to call the destructor when the Kotlin object becomes unreachable.
-//     This is done in a background thread. This is not a panacea, and client code should be aware that
-//      1. the thread may starve if some there are objects that have poorly performing
-//     `drop` methods or do significant work in their `drop` methods.
-//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
-//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
-//
-// If we try to implement this with mutual exclusion on access to the handle, there is the
-// possibility of a race between a method call and a concurrent call to `destroy`:
-//
-//    * Thread A starts a method call, reads the value of the handle, but is interrupted
-//      before it can pass the handle over the FFI to Rust.
-//    * Thread B calls `destroy` and frees the underlying Rust struct.
-//    * Thread A resumes, passing the already-read handle value to Rust and triggering
-//      a use-after-free.
-//
-// One possible solution would be to use a `ReadWriteLock`, with each method call taking
-// a read lock (and thus allowed to run concurrently) and the special `destroy` method
-// taking a write lock (and thus blocking on live method calls). However, we aim not to
-// generate methods with any hidden blocking semantics, and a `destroy` method that might
-// block if called incorrectly seems to meet that bar.
-//
-// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
-// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
-// has been called. These are updated according to the following rules:
-//
-//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
-//      The initial value for the flag is false.
-//
-//    * At the start of each method call, we atomically check the counter.
-//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
-//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
-//
-//    * At the end of each method call, we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-//    * When `destroy` is called, we atomically flip the flag from false to true.
-//      If the flag was already true we silently fail.
-//      Otherwise we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
-// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
-//
-// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
-// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
-// of the underlying Rust code.
-//
-// This makes a cleaner a better alternative to _not_ calling `destroy()` as
-// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
-// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
-// thread may be starved, and the app will leak memory.
-//
-// In this case, `destroy`ing manually may be a better solution.
-//
-// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
-// with Rust peers are reclaimed:
-//
-// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
-// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
-// 3. The memory is reclaimed when the process terminates.
-//
-// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
-//
-
-
-public interface DownloadHandleInterface {
-    
-    fun `cancel`()
-    
-    companion object
-}
-
-open class DownloadHandle: Disposable, AutoCloseable, DownloadHandleInterface
-{
-
-    @Suppress("UNUSED_PARAMETER")
-    /**
-     * @suppress
-     */
-    constructor(withHandle: UniffiWithHandle, handle: Long) {
-        this.handle = handle
-        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
-    }
-
-    /**
-     * @suppress
-     *
-     * This constructor can be used to instantiate a fake object. Only used for tests. Any
-     * attempt to actually use an object constructed this way will fail as there is no
-     * connected Rust object.
-     */
-    @Suppress("UNUSED_PARAMETER")
-    constructor(noHandle: NoHandle) {
-        this.handle = 0
-        this.cleanable = null
-    }
-
-    protected val handle: Long
-    protected val cleanable: UniffiCleaner.Cleanable?
-
-    private val wasDestroyed = AtomicBoolean(false)
-    private val callCounter = AtomicLong(1)
-
-    /**
-     * Whether the current object has been destroyed and its reference is gone in the Rust side.
-     */
-    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
-
-    override fun destroy() {
-        // Only allow a single call to this method.
-        // TODO: maybe we should log a warning if called more than once?
-        if (this.wasDestroyed.compareAndSet(false, true)) {
-            // This decrement always matches the initial count of 1 given at creation time.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable?.clean()
-            }
-        }
-    }
-
-    @Synchronized
-    override fun close() {
-        this.destroy()
-    }
-
-    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
-        // Check and increment the call counter, to keep the object alive.
-        // This needs a compare-and-set retry loop in case of concurrent updates.
-        do {
-            val c = this.callCounter.get()
-            if (c == 0L) {
-                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
-            }
-            if (c == Long.MAX_VALUE) {
-                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
-            }
-        } while (! this.callCounter.compareAndSet(c, c + 1L))
-        // Now we can safely do the method call without the handle being freed concurrently.
-        try {
-            return block(this.uniffiCloneHandle())
-        } finally {
-            // This decrement always matches the increment we performed above.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable?.clean()
-            }
-        }
-    }
-
-    // Use a static inner class instead of a closure so as not to accidentally
-    // capture `this` as part of the cleanable's action.
-    private class UniffiCleanAction(private val handle: Long) : Runnable {
-        override fun run() {
-            if (handle == 0.toLong()) {
-                // Fake object created with `NoHandle`, don't try to free.
-                return;
-            }
-            uniffiRustCall { status ->
-                UniffiLib.uniffi_matrix_logic_fn_free_downloadhandle(handle, status)
-            }
-        }
-    }
-
-    /**
-     * @suppress
-     */
-    fun uniffiCloneHandle(): Long {
-        if (handle == 0.toLong()) {
-            throw InternalException("uniffiCloneHandle() called on NoHandle object");
-        }
-        return uniffiRustCall() { status ->
-            UniffiLib.uniffi_matrix_logic_fn_clone_downloadhandle(handle, status).also {
-                // Use a reachability fence to ensure this object isn't finalized while `handle` is
-                // "in-flight" to the Rust side of things.  Otherwise, it's possible that the GC could
-                // finalize this object and free the handle before Rust can clone it.
-                java.lang.ref.Reference.reachabilityFence(this)
-            }
-        }
-    }
-
-    override fun `cancel`()
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_downloadhandle_cancel(
-        it,
-        _status)
-}
-    }
-    
-    
-
-    
-
-    
-
-
-    
-    
-    /**
-     * @suppress
-     */
-    companion object
-    
-}
-
-
-/**
- * @suppress
- */
-public object FfiConverterTypeDownloadHandle: FfiConverter<DownloadHandle, Long> {
-    override fun lower(value: DownloadHandle): Long {
-        return value.uniffiCloneHandle()
-    }
-
-    override fun lift(value: Long): DownloadHandle {
-        return DownloadHandle(UniffiWithHandle, value)
-    }
-
-    override fun read(buf: ByteBuffer): DownloadHandle {
-        return lift(buf.getLong())
-    }
-
-    override fun allocationSize(value: DownloadHandle) = 8UL
-
-    override fun write(value: DownloadHandle, buf: ByteBuffer) {
-        buf.putLong(lower(value))
-    }
-}
-
-
-// This template implements a class for working with a Rust struct via a handle
-// to the live Rust struct on the other side of the FFI.
-//
-// There's some subtlety here, because we have to be careful not to operate on a Rust
-// struct after it has been dropped, and because we must expose a public API for freeing
-// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
-//
-//   * Each instance holds an opaque handle to the underlying Rust struct.
-//     Method calls need to read this handle from the object's state and pass it in to
-//     the Rust FFI.
-//
-//   * When an instance is no longer needed, its handle should be passed to a
-//     special destructor function provided by the Rust FFI, which will drop the
-//     underlying Rust struct.
-//
-//   * Given an instance, calling code is expected to call the special
-//     `destroy` method in order to free it after use, either by calling it explicitly
-//     or by using a higher-level helper like the `use` method. Failing to do so risks
-//     leaking the underlying Rust struct.
-//
-//   * We can't assume that calling code will do the right thing, and must be prepared
-//     to handle Kotlin method calls executing concurrently with or even after a call to
-//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
-//
-//   * We must never allow Rust code to operate on the underlying Rust struct after
-//     the destructor has been called, and must never call the destructor more than once.
-//     Doing so may trigger memory unsafety.
-//
-//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
-//     is implemented to call the destructor when the Kotlin object becomes unreachable.
-//     This is done in a background thread. This is not a panacea, and client code should be aware that
-//      1. the thread may starve if some there are objects that have poorly performing
-//     `drop` methods or do significant work in their `drop` methods.
-//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
-//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
-//
-// If we try to implement this with mutual exclusion on access to the handle, there is the
-// possibility of a race between a method call and a concurrent call to `destroy`:
-//
-//    * Thread A starts a method call, reads the value of the handle, but is interrupted
-//      before it can pass the handle over the FFI to Rust.
-//    * Thread B calls `destroy` and frees the underlying Rust struct.
-//    * Thread A resumes, passing the already-read handle value to Rust and triggering
-//      a use-after-free.
-//
-// One possible solution would be to use a `ReadWriteLock`, with each method call taking
-// a read lock (and thus allowed to run concurrently) and the special `destroy` method
-// taking a write lock (and thus blocking on live method calls). However, we aim not to
-// generate methods with any hidden blocking semantics, and a `destroy` method that might
-// block if called incorrectly seems to meet that bar.
-//
-// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
-// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
-// has been called. These are updated according to the following rules:
-//
-//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
-//      The initial value for the flag is false.
-//
-//    * At the start of each method call, we atomically check the counter.
-//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
-//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
-//
-//    * At the end of each method call, we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-//    * When `destroy` is called, we atomically flip the flag from false to true.
-//      If the flag was already true we silently fail.
-//      Otherwise we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
-// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
-//
-// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
-// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
-// of the underlying Rust code.
-//
-// This makes a cleaner a better alternative to _not_ calling `destroy()` as
-// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
-// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
-// thread may be starved, and the app will leak memory.
-//
-// In this case, `destroy`ing manually may be a better solution.
-//
-// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
-// with Rust peers are reclaimed:
-//
-// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
-// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
-// 3. The memory is reclaimed when the process terminates.
-//
-// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
-//
-
-
-/**
- * Implemented on the Kotlin side over UniFFI.
- */
-public interface DownloadProgressListener {
-    
-    fun `onProgress`(`downloadedBytes`: kotlin.Long, `totalBytes`: kotlin.Long?)
-    
-    fun `onVerifying`()
-    
-    fun `onComplete`()
-    
-    fun `onError`(`message`: kotlin.String)
-    
-    companion object
-}
-
-/**
- * Implemented on the Kotlin side over UniFFI.
- */
-open class DownloadProgressListenerImpl: Disposable, AutoCloseable, DownloadProgressListener
-{
-
-    @Suppress("UNUSED_PARAMETER")
-    /**
-     * @suppress
-     */
-    constructor(withHandle: UniffiWithHandle, handle: Long) {
-        this.handle = handle
-        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
-    }
-
-    /**
-     * @suppress
-     *
-     * This constructor can be used to instantiate a fake object. Only used for tests. Any
-     * attempt to actually use an object constructed this way will fail as there is no
-     * connected Rust object.
-     */
-    @Suppress("UNUSED_PARAMETER")
-    constructor(noHandle: NoHandle) {
-        this.handle = 0
-        this.cleanable = null
-    }
-
-    protected val handle: Long
-    protected val cleanable: UniffiCleaner.Cleanable?
-
-    private val wasDestroyed = AtomicBoolean(false)
-    private val callCounter = AtomicLong(1)
-
-    /**
-     * Whether the current object has been destroyed and its reference is gone in the Rust side.
-     */
-    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
-
-    override fun destroy() {
-        // Only allow a single call to this method.
-        // TODO: maybe we should log a warning if called more than once?
-        if (this.wasDestroyed.compareAndSet(false, true)) {
-            // This decrement always matches the initial count of 1 given at creation time.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable?.clean()
-            }
-        }
-    }
-
-    @Synchronized
-    override fun close() {
-        this.destroy()
-    }
-
-    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
-        // Check and increment the call counter, to keep the object alive.
-        // This needs a compare-and-set retry loop in case of concurrent updates.
-        do {
-            val c = this.callCounter.get()
-            if (c == 0L) {
-                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
-            }
-            if (c == Long.MAX_VALUE) {
-                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
-            }
-        } while (! this.callCounter.compareAndSet(c, c + 1L))
-        // Now we can safely do the method call without the handle being freed concurrently.
-        try {
-            return block(this.uniffiCloneHandle())
-        } finally {
-            // This decrement always matches the increment we performed above.
-            if (this.callCounter.decrementAndGet() == 0L) {
-                cleanable?.clean()
-            }
-        }
-    }
-
-    // Use a static inner class instead of a closure so as not to accidentally
-    // capture `this` as part of the cleanable's action.
-    private class UniffiCleanAction(private val handle: Long) : Runnable {
-        override fun run() {
-            if (handle == 0.toLong()) {
-                // Fake object created with `NoHandle`, don't try to free.
-                return;
-            }
-            uniffiRustCall { status ->
-                UniffiLib.uniffi_matrix_logic_fn_free_downloadprogresslistener(handle, status)
-            }
-        }
-    }
-
-    /**
-     * @suppress
-     */
-    fun uniffiCloneHandle(): Long {
-        if (handle == 0.toLong()) {
-            throw InternalException("uniffiCloneHandle() called on NoHandle object");
-        }
-        return uniffiRustCall() { status ->
-            UniffiLib.uniffi_matrix_logic_fn_clone_downloadprogresslistener(handle, status).also {
-                // Use a reachability fence to ensure this object isn't finalized while `handle` is
-                // "in-flight" to the Rust side of things.  Otherwise, it's possible that the GC could
-                // finalize this object and free the handle before Rust can clone it.
-                java.lang.ref.Reference.reachabilityFence(this)
-            }
-        }
-    }
-
-    override fun `onProgress`(`downloadedBytes`: kotlin.Long, `totalBytes`: kotlin.Long?)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_downloadprogresslistener_on_progress(
-        it,
-        
-        FfiConverterLong.lower(`downloadedBytes`),
-        FfiConverterOptionalLong.lower(`totalBytes`),_status)
-}
-    }
-    
-    
-
-    override fun `onVerifying`()
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_downloadprogresslistener_on_verifying(
-        it,
-        _status)
-}
-    }
-    
-    
-
-    override fun `onComplete`()
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_downloadprogresslistener_on_complete(
-        it,
-        _status)
-}
-    }
-    
-    
-
-    override fun `onError`(`message`: kotlin.String)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_downloadprogresslistener_on_error(
-        it,
-        
-        FfiConverterString.lower(`message`),_status)
-}
-    }
-    
-    
-
-    
-
-    
-
-
-    
-    
-    /**
-     * @suppress
-     */
-    companion object
-    
-}
-
-
-
-// Put the implementation in an object so we don't pollute the top-level namespace
-internal object uniffiCallbackInterfaceDownloadProgressListener {
-    internal object `onProgress`: UniffiCallbackInterfaceDownloadProgressListenerMethod0 {
-        override fun callback(`uniffiHandle`: Long,`downloadedBytes`: Long,`totalBytes`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeDownloadProgressListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onProgress`(
-                    FfiConverterLong.lift(`downloadedBytes`),
-                    FfiConverterOptionalLong.lift(`totalBytes`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onVerifying`: UniffiCallbackInterfaceDownloadProgressListenerMethod1 {
-        override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeDownloadProgressListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onVerifying`(
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onComplete`: UniffiCallbackInterfaceDownloadProgressListenerMethod2 {
-        override fun callback(`uniffiHandle`: Long,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeDownloadProgressListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onComplete`(
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-    internal object `onError`: UniffiCallbackInterfaceDownloadProgressListenerMethod3 {
-        override fun callback(`uniffiHandle`: Long,`message`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
-            val uniffiObj = FfiConverterTypeDownloadProgressListener.handleMap.get(uniffiHandle)
-            val makeCall = { ->
-                uniffiObj.`onError`(
-                    FfiConverterString.lift(`message`),
-                )
-            }
-            val writeReturn = { _: Unit -> Unit }
-            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
-        }
-    }
-
-    internal object uniffiFree: UniffiCallbackInterfaceFree {
-        override fun callback(handle: Long) {
-            FfiConverterTypeDownloadProgressListener.handleMap.remove(handle)
-        }
-    }
-
-    internal object uniffiClone: UniffiCallbackInterfaceClone {
-        override fun callback(handle: Long): Long {
-            return FfiConverterTypeDownloadProgressListener.handleMap.clone(handle)
-        }
-    }
-
-    internal var vtable = UniffiVTableCallbackInterfaceDownloadProgressListener.UniffiByValue(
-        uniffiFree,
-        uniffiClone,
-        `onProgress`,
-        `onVerifying`,
-        `onComplete`,
-        `onError`,
-    )
-
-    // Registers the foreign callback with the Rust side.
-    // This method is generated for each callback interface.
-    internal fun register(lib: UniffiLib) {
-        lib.uniffi_matrix_logic_fn_init_callback_vtable_downloadprogresslistener(vtable)
-    }
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeDownloadProgressListener: FfiConverter<DownloadProgressListener, Long> {
-    internal val handleMap = UniffiHandleMap<DownloadProgressListener>()
-
-    override fun lower(value: DownloadProgressListener): Long {
-        if (value is DownloadProgressListenerImpl) {
-             // Rust-implemented object.  Clone the handle and return it
-            return value.uniffiCloneHandle()
-         } else {
-            // Kotlin object, generate a new vtable handle and return that.
-            return handleMap.insert(value)
-         }
-    }
-
-    override fun lift(value: Long): DownloadProgressListener {
-        if ((value and 1.toLong()) == 0.toLong()) {
-            // Rust-generated handle, construct a new class that uses the handle to implement the
-            // interface
-            return DownloadProgressListenerImpl(UniffiWithHandle, value)
-        } else {
-            // Kotlin-generated handle, get the object from the handle map
-            return handleMap.remove(value)
-        }
-    }
-
-    override fun read(buf: ByteBuffer): DownloadProgressListener {
-        return lift(buf.getLong())
-    }
-
-    override fun allocationSize(value: DownloadProgressListener) = 8UL
-
-    override fun write(value: DownloadProgressListener, buf: ByteBuffer) {
-        buf.putLong(lower(value))
-    }
-}
-
-
-// This template implements a class for working with a Rust struct via a handle
-// to the live Rust struct on the other side of the FFI.
-//
-// There's some subtlety here, because we have to be careful not to operate on a Rust
-// struct after it has been dropped, and because we must expose a public API for freeing
-// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
-//
-//   * Each instance holds an opaque handle to the underlying Rust struct.
-//     Method calls need to read this handle from the object's state and pass it in to
-//     the Rust FFI.
-//
-//   * When an instance is no longer needed, its handle should be passed to a
-//     special destructor function provided by the Rust FFI, which will drop the
-//     underlying Rust struct.
-//
-//   * Given an instance, calling code is expected to call the special
-//     `destroy` method in order to free it after use, either by calling it explicitly
-//     or by using a higher-level helper like the `use` method. Failing to do so risks
-//     leaking the underlying Rust struct.
-//
-//   * We can't assume that calling code will do the right thing, and must be prepared
-//     to handle Kotlin method calls executing concurrently with or even after a call to
-//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
-//
-//   * We must never allow Rust code to operate on the underlying Rust struct after
-//     the destructor has been called, and must never call the destructor more than once.
-//     Doing so may trigger memory unsafety.
-//
-//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
-//     is implemented to call the destructor when the Kotlin object becomes unreachable.
-//     This is done in a background thread. This is not a panacea, and client code should be aware that
-//      1. the thread may starve if some there are objects that have poorly performing
-//     `drop` methods or do significant work in their `drop` methods.
-//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
-//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
-//
-// If we try to implement this with mutual exclusion on access to the handle, there is the
-// possibility of a race between a method call and a concurrent call to `destroy`:
-//
-//    * Thread A starts a method call, reads the value of the handle, but is interrupted
-//      before it can pass the handle over the FFI to Rust.
-//    * Thread B calls `destroy` and frees the underlying Rust struct.
-//    * Thread A resumes, passing the already-read handle value to Rust and triggering
-//      a use-after-free.
-//
-// One possible solution would be to use a `ReadWriteLock`, with each method call taking
-// a read lock (and thus allowed to run concurrently) and the special `destroy` method
-// taking a write lock (and thus blocking on live method calls). However, we aim not to
-// generate methods with any hidden blocking semantics, and a `destroy` method that might
-// block if called incorrectly seems to meet that bar.
-//
-// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
-// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
-// has been called. These are updated according to the following rules:
-//
-//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
-//      The initial value for the flag is false.
-//
-//    * At the start of each method call, we atomically check the counter.
-//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
-//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
-//
-//    * At the end of each method call, we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-//    * When `destroy` is called, we atomically flip the flag from false to true.
-//      If the flag was already true we silently fail.
-//      Otherwise we atomically decrement and check the counter.
-//      If it has reached zero then we destroy the underlying Rust struct.
-//
-// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
-// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
-//
-// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
-// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
-// of the underlying Rust code.
-//
-// This makes a cleaner a better alternative to _not_ calling `destroy()` as
-// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
-// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
-// thread may be starved, and the app will leak memory.
-//
-// In this case, `destroy`ing manually may be a better solution.
-//
-// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
-// with Rust peers are reclaimed:
-//
-// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
-// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
-// 3. The memory is reclaimed when the process terminates.
-//
-// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
-//
-
-
-public interface RustHttpDownloaderInterface {
-    
-    fun `createHandle`(): DownloadHandle
-    
-    fun `downloadFile`(`handle`: DownloadHandle, `listener`: DownloadProgressListener)
-    
-    companion object
-}
-
-open class RustHttpDownloader: Disposable, AutoCloseable, RustHttpDownloaderInterface
-{
-
-    @Suppress("UNUSED_PARAMETER")
-    /**
-     * @suppress
-     */
-    constructor(withHandle: UniffiWithHandle, handle: Long) {
-        this.handle = handle
-        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
-    }
-
-    /**
-     * @suppress
-     *
-     * This constructor can be used to instantiate a fake object. Only used for tests. Any
-     * attempt to actually use an object constructed this way will fail as there is no
-     * connected Rust object.
-     */
-    @Suppress("UNUSED_PARAMETER")
-    constructor(noHandle: NoHandle) {
-        this.handle = 0
-        this.cleanable = null
-    }
-    constructor() :
+    constructor(`baseUrl`: kotlin.String) :
         this(UniffiWithHandle, 
     uniffiRustCallWithError(FfiMatrixException) { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_constructor_rusthttpdownloader_new(
+    UniffiLib.uniffi_matrix_logic_fn_constructor_ffifcmapiclient_new(
     
-        _status)
+        
+        FfiConverterString.lower(`baseUrl`),_status)
 }
     )
 
@@ -2865,7 +1421,7 @@ open class RustHttpDownloader: Disposable, AutoCloseable, RustHttpDownloaderInte
                 return;
             }
             uniffiRustCall { status ->
-                UniffiLib.uniffi_matrix_logic_fn_free_rusthttpdownloader(handle, status)
+                UniffiLib.uniffi_matrix_logic_fn_free_ffifcmapiclient(handle, status)
             }
         }
     }
@@ -2878,7 +1434,7 @@ open class RustHttpDownloader: Disposable, AutoCloseable, RustHttpDownloaderInte
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_matrix_logic_fn_clone_rusthttpdownloader(handle, status).also {
+            UniffiLib.uniffi_matrix_logic_fn_clone_ffifcmapiclient(handle, status).also {
                 // Use a reachability fence to ensure this object isn't finalized while `handle` is
                 // "in-flight" to the Rust side of things.  Otherwise, it's possible that the GC could
                 // finalize this object and free the handle before Rust can clone it.
@@ -2887,32 +1443,53 @@ open class RustHttpDownloader: Disposable, AutoCloseable, RustHttpDownloaderInte
         }
     }
 
-    override fun `createHandle`(): DownloadHandle {
-            return FfiConverterTypeDownloadHandle.lift(
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_rusthttpdownloader_create_handle(
-        it,
-        _status)
-}
-    }
+    
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+    override suspend fun `deleteToken`(`token`: kotlin.String) {
+        return uniffiRustCallAsync(
+        callWithHandle { uniffiHandle ->
+            UniffiLib.uniffi_matrix_logic_fn_method_ffifcmapiclient_delete_token(
+                uniffiHandle,
+                
+        FfiConverterString.lower(`token`),
+            )
+        },
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
+        // lift function
+        { },
+        
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
     )
     }
-    
 
-    override fun `downloadFile`(`handle`: DownloadHandle, `listener`: DownloadProgressListener)
-        = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_method_rusthttpdownloader_download_file(
-        it,
+    
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+    override suspend fun `registerToken`(`deviceId`: kotlin.String, `token`: kotlin.String, `platform`: kotlin.String?) {
+        return uniffiRustCallAsync(
+        callWithHandle { uniffiHandle ->
+            UniffiLib.uniffi_matrix_logic_fn_method_ffifcmapiclient_register_token(
+                uniffiHandle,
+                
+        FfiConverterString.lower(`deviceId`),
+        FfiConverterString.lower(`token`),
+        FfiConverterOptionalString.lower(`platform`),
+            )
+        },
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
+        // lift function
+        { },
         
-        FfiConverterTypeDownloadHandle.lower(`handle`),
-        FfiConverterTypeDownloadProgressListener.lower(`listener`),_status)
-}
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
     }
-    
-    
 
     
 
@@ -2932,86 +1509,24 @@ open class RustHttpDownloader: Disposable, AutoCloseable, RustHttpDownloaderInte
 /**
  * @suppress
  */
-public object FfiConverterTypeRustHttpDownloader: FfiConverter<RustHttpDownloader, Long> {
-    override fun lower(value: RustHttpDownloader): Long {
+public object FfiConverterTypeFfiFcmApiClient: FfiConverter<FfiFcmApiClient, Long> {
+    override fun lower(value: FfiFcmApiClient): Long {
         return value.uniffiCloneHandle()
     }
 
-    override fun lift(value: Long): RustHttpDownloader {
-        return RustHttpDownloader(UniffiWithHandle, value)
+    override fun lift(value: Long): FfiFcmApiClient {
+        return FfiFcmApiClient(UniffiWithHandle, value)
     }
 
-    override fun read(buf: ByteBuffer): RustHttpDownloader {
+    override fun read(buf: ByteBuffer): FfiFcmApiClient {
         return lift(buf.getLong())
     }
 
-    override fun allocationSize(value: RustHttpDownloader) = 8UL
+    override fun allocationSize(value: FfiFcmApiClient) = 8UL
 
-    override fun write(value: RustHttpDownloader, buf: ByteBuffer) {
+    override fun write(value: FfiFcmApiClient, buf: ByteBuffer) {
         buf.putLong(lower(value))
     }
-}
-
-
-
-
-
-sealed class FfiChatException: kotlin.Exception() {
-    
-    class Chat(
-        
-        val v1: kotlin.String
-        ) : FfiChatException() {
-        override val message
-            get() = "v1=${ v1 }"
-    }
-    
-
-    
-
-
-    companion object ErrorHandler : UniffiRustCallStatusErrorHandler<FfiChatException> {
-        override fun lift(error_buf: RustBuffer.ByValue): FfiChatException = FfiConverterTypeFfiChatError.lift(error_buf)
-    }
-
-    
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiChatError : FfiConverterRustBuffer<FfiChatException> {
-    override fun read(buf: ByteBuffer): FfiChatException {
-        
-
-        return when(buf.getInt()) {
-            1 -> FfiChatException.Chat(
-                FfiConverterString.read(buf),
-                )
-            else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
-        }
-    }
-
-    override fun allocationSize(value: FfiChatException): ULong {
-        return when(value) {
-            is FfiChatException.Chat -> (
-                // Add the size for the Int that specifies the variant plus the size needed for all fields
-                4UL
-                + FfiConverterString.allocationSize(value.v1)
-            )
-        }
-    }
-
-    override fun write(value: FfiChatException, buf: ByteBuffer) {
-        when(value) {
-            is FfiChatException.Chat -> {
-                buf.putInt(1)
-                FfiConverterString.write(value.v1, buf)
-                Unit
-            }
-        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
-    }
-
 }
 
 
@@ -3170,38 +1685,6 @@ public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixE
 /**
  * @suppress
  */
-public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
-    override fun read(buf: ByteBuffer): kotlin.Long? {
-        if (buf.get().toInt() == 0) {
-            return null
-        }
-        return FfiConverterLong.read(buf)
-    }
-
-    override fun allocationSize(value: kotlin.Long?): ULong {
-        if (value == null) {
-            return 1UL
-        } else {
-            return 1UL + FfiConverterLong.allocationSize(value)
-        }
-    }
-
-    override fun write(value: kotlin.Long?, buf: ByteBuffer) {
-        if (value == null) {
-            buf.put(0)
-        } else {
-            buf.put(1)
-            FfiConverterLong.write(value, buf)
-        }
-    }
-}
-
-
-
-
-/**
- * @suppress
- */
 public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
     override fun read(buf: ByteBuffer): kotlin.String? {
         if (buf.get().toInt() == 0) {
@@ -3231,92 +1714,27 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
 
 
 
-/**
- * @suppress
- */
-public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.String>> {
-    override fun read(buf: ByteBuffer): List<kotlin.String> {
-        val len = buf.getInt()
-        return List<kotlin.String>(len) {
-            FfiConverterString.read(buf)
-        }
-    }
-
-    override fun allocationSize(value: List<kotlin.String>): ULong {
-        val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterString.allocationSize(it) }.sum()
-        return sizeForLength + sizeForItems
-    }
-
-    override fun write(value: List<kotlin.String>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.iterator().forEach {
-            FfiConverterString.write(it, buf)
-        }
-    }
-}
 
 
 
-
-
-
-
- fun `closeChat`(`sessionId`: kotlin.String)
-        = 
+ fun `ffiGetServerUri`(`isDebug`: kotlin.Boolean): kotlin.String {
+            return FfiConverterString.lift(
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_func_close_chat(
+    UniffiLib.uniffi_matrix_logic_fn_func_ffi_get_server_uri(
     
         
-        FfiConverterString.lower(`sessionId`),_status)
+        FfiConverterBoolean.lower(`isDebug`),_status)
 }
-    
-    
-
-    @Throws(FfiChatException::class)
-    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-     suspend fun `sendChatMessage`(`sessionId`: kotlin.String, `prompt`: kotlin.String, `enableThinking`: kotlin.Boolean, `listener`: ChatListener) {
-        return uniffiRustCallAsync(
-        UniffiLib.uniffi_matrix_logic_fn_func_send_chat_message(
-        FfiConverterString.lower(`sessionId`),
-        FfiConverterString.lower(`prompt`),
-        FfiConverterBoolean.lower(`enableThinking`),
-        FfiConverterTypeChatListener.lower(`listener`),),
-        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
-        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
-        // lift function
-        { },
-        
-        // Error FFI converter
-        FfiChatException.ErrorHandler,
     )
     }
-
-    @Throws(FfiChatException::class)
-    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-     suspend fun `startChat`(`sessionId`: kotlin.String, `extensionName`: kotlin.String?, `listener`: ChatListener) {
-        return uniffiRustCallAsync(
-        UniffiLib.uniffi_matrix_logic_fn_func_start_chat(
-        FfiConverterString.lower(`sessionId`),
-        FfiConverterOptionalString.lower(`extensionName`),
-        FfiConverterTypeChatListener.lower(`listener`),),
-        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
-        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
-        // lift function
-        { },
-        
-        // Error FFI converter
-        FfiChatException.ErrorHandler,
-    )
-    }
+    
 
     @Throws(FfiMatrixException::class)
     @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-     suspend fun `verifyExistingFile`() {
+     suspend fun `ffiHealthCheck`(`isDebug`: kotlin.Boolean) {
         return uniffiRustCallAsync(
-        UniffiLib.uniffi_matrix_logic_fn_func_verify_existing_file(),
+        UniffiLib.uniffi_matrix_logic_fn_func_ffi_health_check(
+        FfiConverterBoolean.lower(`isDebug`),),
         { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
         { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
         { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
@@ -3344,10 +1762,10 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         FfiMatrixException.ErrorHandler,
     )
     }
- fun `ffiLog`(`message`: kotlin.String)
+ fun `ffiLogToLogcat`(`message`: kotlin.String)
         = 
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_matrix_logic_fn_func_ffi_log(
+    UniffiLib.uniffi_matrix_logic_fn_func_ffi_log_to_logcat(
     
         
         FfiConverterString.lower(`message`),_status)
@@ -3364,68 +1782,5 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     )
     }
     
-
-    @Throws(FfiMatrixException::class)
-    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-     suspend fun `downloadPlugin`(`url`: kotlin.String) : kotlin.String {
-        return uniffiRustCallAsync(
-        UniffiLib.uniffi_matrix_logic_fn_func_download_plugin(
-        FfiConverterString.lower(`url`),),
-        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
-        // lift function
-        { FfiConverterString.lift(it) },
-        // Error FFI converter
-        FfiMatrixException.ErrorHandler,
-    )
-    }
-
-    @Throws(FfiMatrixException::class)
-    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-     suspend fun `getExtensionDescription`(`pluginName`: kotlin.String) : kotlin.String? {
-        return uniffiRustCallAsync(
-        UniffiLib.uniffi_matrix_logic_fn_func_get_extension_description(
-        FfiConverterString.lower(`pluginName`),),
-        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
-        // lift function
-        { FfiConverterOptionalString.lift(it) },
-        // Error FFI converter
-        FfiMatrixException.ErrorHandler,
-    )
-    }
-
-    @Throws(FfiMatrixException::class)
-    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-     suspend fun `listExtensions`() : List<kotlin.String> {
-        return uniffiRustCallAsync(
-        UniffiLib.uniffi_matrix_logic_fn_func_list_extensions(),
-        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
-        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
-        // lift function
-        { FfiConverterSequenceString.lift(it) },
-        // Error FFI converter
-        FfiMatrixException.ErrorHandler,
-    )
-    }
-
-    @Throws(FfiMatrixException::class)
-    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
-     suspend fun `loadExtensions`() {
-        return uniffiRustCallAsync(
-        UniffiLib.uniffi_matrix_logic_fn_func_load_extensions(),
-        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_void(future, callback, continuation) },
-        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_void(future, continuation) },
-        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_void(future) },
-        // lift function
-        { },
-        
-        // Error FFI converter
-        FfiMatrixException.ErrorHandler,
-    )
-    }
 
 
