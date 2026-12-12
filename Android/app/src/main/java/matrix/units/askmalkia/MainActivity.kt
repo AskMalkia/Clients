@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalContext
 import matrix.units.askmalkia.Permissions.AppPermission
 import matrix.units.askmalkia.Permissions.NotificationPermissionScreen
 import matrix.units.askmalkia.Permissions.isPermissionGranted
+import matrix.units.askmalkia.components.TestComponents
 import matrix.units.askmalkia.ui.theme.AskMalkiaTheme
 
 class MainActivity : ComponentActivity() {
@@ -57,6 +58,8 @@ class MainActivity : ComponentActivity() {
                                     ffiLogToLogcat("Health check failed: ${e::class.simpleName}: ${e.message}")
                                 }
                             }
+
+                            TestComponents()
                         }
 //                        Init(mainActivity = rootActivity, innerPadding)
                     }

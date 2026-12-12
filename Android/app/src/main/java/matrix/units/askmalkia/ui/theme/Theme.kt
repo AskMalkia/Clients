@@ -1,57 +1,55 @@
 package matrix.units.askmalkia.ui.theme
 
-import android.app.Activity
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
+
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
-)
+    primary = PrimaryColor,
+    onPrimary = Color.Black,
+    primaryContainer = Color(0xFF004F53),
+    onPrimaryContainer = PrimaryColor,
 
-private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
+    secondary = SecondaryColor,
+    onSecondary = Color.Black,
+    secondaryContainer = Color(0xFF0A3A42),
+    onSecondaryContainer = SecondaryColor,
 
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
+    tertiary = AccentColor,
     onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    tertiaryContainer = Color(0xFF132C6E),
+    onTertiaryContainer = Color(0xFFD6E2FF),
+
+    background = Color.Black,
+    onBackground = Color(0xFFEAF6F7),
+
+    surface = Color.Black,
+    onSurface = Color(0xFFEAF6F7),
+    surfaceVariant = DisabledSlateColor,
+    onSurfaceVariant = Color(0xFF9FB3BE),
+
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = SurfaceDark,
+    surfaceContainer = SurfaceDark,
+    surfaceContainerHigh = SurfaceContainerDark,
+    surfaceContainerHighest = DisabledSlateColor,
+
+    outline = Color(0xFF3A5263),
+    outlineVariant = DisabledSlateColor,
 )
 
 @Composable
 fun AskMalkiaTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
+    val activeScheme = if (darkTheme || !dynamicColor) DarkColorScheme else DarkColorScheme
 
     MaterialTheme(
-        colorScheme = colorScheme,
+        colorScheme = activeScheme,
         typography = Typography,
         content = content
     )

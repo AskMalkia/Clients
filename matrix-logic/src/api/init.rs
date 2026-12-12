@@ -1,21 +1,12 @@
-use arc_swap::ArcSwap;
-use camino::{Utf8Path, Utf8PathBuf};
+use camino::Utf8Path;
 use reqwest::Client;
-use std::{
-    sync::{Arc, LazyLock},
-    time::Duration,
-};
-use tokio::runtime::Runtime;
+use std::{sync::Arc, time::Duration};
 
-use crate::{FfiMatrixError, PKG_VERSION, Utils, error};
+use crate::{FfiMatrixError, PKG_VERSION, Utils};
 
 #[uniffi::export]
 pub fn ffi_get_server_uri(is_debug: bool) -> String {
-    if is_debug {
-        "http://localhost:3000".to_string()
-    } else {
-        "https://askmalkia.me".to_string()
-    }
+    matric_common::Constants::get_uri()
 }
 
 #[uniffi::export]
