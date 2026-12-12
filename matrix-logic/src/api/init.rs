@@ -2,11 +2,11 @@ use camino::Utf8Path;
 use reqwest::Client;
 use std::{sync::Arc, time::Duration};
 
-use crate::{FfiMatrixError, PKG_VERSION, Utils};
+use crate::{FfiMatrixError, PKG_VERSION, Utils, init_database};
 
 #[uniffi::export]
 pub fn ffi_get_server_uri(is_debug: bool) -> String {
-    matric_common::Constants::get_uri()
+    matrix_common::Utils::get_uri(is_debug).to_string()
 }
 
 #[uniffi::export]
@@ -56,7 +56,7 @@ pub async fn ffi_init_app(path: String) -> Result<(), FfiMatrixError> {
 
     let path = Utf8Path::new(&path).to_path_buf();
     crate::Utils::log_to_logcat(&format!("APP DIR - {path}"));
-    crate::APP_FILES_DIR.swap(Arc::new(path));
+    crate::APP_FILES_DIR.swap(Arc::new(path.clone()));
 
     let runtime_error = "Unable to initialize Tokio runtime";
     let runtime = tokio::runtime::Runtime::new().map_err(|_| {
@@ -74,6 +74,10 @@ pub async fn ffi_init_app(path: String) -> Result<(), FfiMatrixError> {
 
         return Err(error);
     }
+
+    let db_file = path.join("matrix-app.db");
+    crate::Utils::log_to_logcat(&format!("SIWS DB PATH - {db_file}"));
+    init_database(db_file.as_str()).await?;
 
     // crate::FfiExtensionManager::init()?;
 

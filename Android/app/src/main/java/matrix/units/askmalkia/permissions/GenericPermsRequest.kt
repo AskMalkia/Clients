@@ -1,4 +1,4 @@
-package matrix.units.askmalkia.Permissions
+package matrix.units.askmalkia.permissions
 
 import android.Manifest
 import android.annotation.SuppressLint

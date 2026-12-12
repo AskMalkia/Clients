@@ -16,7 +16,7 @@ import matrix.units.askmalkia.components.CenteredColumn
 fun AppErrorPage(
     mainActivity: MainActivity,
     title: String = "Encountered an error!",
-    body: String
+    body: String,
 ) {
     CenteredColumn {
         Text(title, fontSize = 20.sp)

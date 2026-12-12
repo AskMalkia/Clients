@@ -43,20 +43,24 @@ cargo run --release --features=uniffi/cli --bin uniffi-bindgen generate --librar
 '''
 dependencies = ["android_x86_64_release"]
 
-
 [tasks.copy_kotlin_bindings_arm]
 script = '''
 echo -------- COPYING KOTLIN BINDINGS FOR ARM ---------
+mkdir -p /workspaces/Clients/Android/app/src/main/java/matrix/units/askmalkia
+mkdir -p /workspaces/Clients/Android/app/src/main/java/uniffi/matrix_common
 cp ./uniffi_out/matrix/units/askmalkia/rustFFI.kt /workspaces/Clients/Android/app/src/main/java/matrix/units/askmalkia/rustFFI.kt
+cp ./uniffi_out/uniffi/matrix_common/matrix_common.kt /workspaces/Clients/Android/app/src/main/java/uniffi/matrix_common/matrix_common.kt
 echo -------- FINISHED COPYING KOTLIN BINDINGS ---------
 '''
 dependencies = ["generate_bindings_arm"]
 
-
 [tasks.copy_kotlin_bindings_x86_64]
 script = '''
-echo -------- COPYING KOTLIN BINDINGS FOR ARM ---------
+echo -------- COPYING KOTLIN BINDINGS FOR x86_64 ---------
+mkdir -p /workspaces/Clients/Android/app/src/main/java/matrix/units/askmalkia
+mkdir -p /workspaces/Clients/Android/app/src/main/java/uniffi/matrix_common
 cp ./uniffi_out/matrix/units/askmalkia/rustFFI.kt /workspaces/Clients/Android/app/src/main/java/matrix/units/askmalkia/rustFFI.kt
+cp ./uniffi_out/uniffi/matrix_common/matrix_common.kt /workspaces/Clients/Android/app/src/main/java/uniffi/matrix_common/matrix_common.kt
 echo -------- FINISHED COPYING KOTLIN BINDINGS ---------
 '''
 dependencies = ["generate_bindings_x86_64"]
@@ -68,10 +72,9 @@ date +"%Y-%m-%d %H:%M:%S.%N"
 '''
 dependencies = ["copy_kotlin_bindings_arm"]
 
-
 [tasks.build_x86_64]
 script = '''
-echo -------- FINISHED BUILDING OPS FOR ARM ---------
+echo -------- FINISHED BUILDING OPS FOR x86_64 ---------
 date +"%Y-%m-%d %H:%M:%S.%N"
 '''
 dependencies = ["copy_kotlin_bindings_x86_64"]
@@ -106,20 +109,24 @@ cargo run --release --features=uniffi/cli --bin uniffi-bindgen generate --librar
 '''
 dependencies = ["android_x86_64_debug"]
 
-
 [tasks.copy_kotlin_bindings_arm_debug]
 script = '''
 echo -------- COPYING KOTLIN BINDINGS FOR ARM DEBUG BUILD ---------
+mkdir -p /workspaces/Clients/Android/app/src/main/java/matrix/units/askmalkia
+mkdir -p /workspaces/Clients/Android/app/src/main/java/uniffi/matrix_common
 cp ./uniffi_out/matrix/units/askmalkia/rustFFI.kt /workspaces/Clients/Android/app/src/main/java/matrix/units/askmalkia/rustFFI.kt
+cp ./uniffi_out/uniffi/matrix_common/matrix_common.kt /workspaces/Clients/Android/app/src/main/java/uniffi/matrix_common/matrix_common.kt
 echo -------- FINISHED COPYING KOTLIN BINDINGS ---------
 '''
 dependencies = ["generate_bindings_arm_build"]
 
-
 [tasks.copy_kotlin_bindings_x86_64_debug]
 script = '''
-echo -------- COPYING KOTLIN BINDINGS FOR ARM DEBUG BUILD ---------
+echo -------- COPYING KOTLIN BINDINGS FOR x86_64 DEBUG BUILD ---------
+mkdir -p /workspaces/Clients/Android/app/src/main/java/matrix/units/askmalkia
+mkdir -p /workspaces/Clients/Android/app/src/main/java/uniffi/matrix_common
 cp ./uniffi_out/matrix/units/askmalkia/rustFFI.kt /workspaces/Clients/Android/app/src/main/java/matrix/units/askmalkia/rustFFI.kt
+cp ./uniffi_out/uniffi/matrix_common/matrix_common.kt /workspaces/Clients/Android/app/src/main/java/uniffi/matrix_common/matrix_common.kt
 echo -------- FINISHED COPYING KOTLIN BINDINGS ---------
 '''
 dependencies = ["generate_bindings_x86_64_debug"]
@@ -131,10 +138,9 @@ date +"%Y-%m-%d %H:%M:%S.%N"
 '''
 dependencies = ["copy_kotlin_bindings_arm_debug"]
 
-
 [tasks.build_x86_64_debug]
 script = '''
-echo -------- FINISHED DEBUG BUILD FOR ARM ---------
+echo -------- FINISHED DEBUG BUILD FOR x86_64 ---------
 date +"%Y-%m-%d %H:%M:%S.%N"
 '''
 dependencies = ["copy_kotlin_bindings_x86_64_debug"]
