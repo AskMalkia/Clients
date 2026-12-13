@@ -99,7 +99,7 @@ class WalletSiwsBackend(
 
 
     val identityUri: Uri = serverUri().toUri()
-    val iconUri: Uri = "${serverUri()}/favicon.png".toUri()
+    val iconUri: Uri = "favicon.png".toUri()
     val identityName: String = "Ask Malkia"
 
     private val walletAdapter = MobileWalletAdapter(
