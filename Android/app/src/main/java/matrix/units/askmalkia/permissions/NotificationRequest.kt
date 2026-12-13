@@ -1,4 +1,4 @@
-package matrix.units.askmalkia.Permissions
+package matrix.units.askmalkia.permissions
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

@@ -82,4 +82,8 @@ impl Utils {
     //         .get()
     //         .ok_or_else(|| FfiMatrixError::Extension("error".to_string()))
     // }
+
+    pub fn to_base58(data: &[u8]) -> String {
+        bs58::encode(&data).into_string()
+    }
 }

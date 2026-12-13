@@ -46,6 +46,11 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-messaging")
+    implementation("com.solanamobile:mobile-wallet-adapter-clientlib-ktx:2.2.1")
+//    implementation("com.solanamobile:web3-solana:0.2.5")
+//    implementation("com.solanamobile:rpc-core:0.2.7")
+//    implementation("io.github.funkatronics:multimult:0.2.3")
+
 
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.activity.compose)

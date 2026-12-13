@@ -4,7 +4,9 @@ import android.app.Application
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
+import com.solana.mobilewalletadapter.clientlib.ActivityResultSender
 import kotlinx.coroutines.runBlocking
+import matrix.units.askmalkia.permissions.SiwsScreen
 
 class MalkiaApplication : Application() {
 
@@ -12,36 +14,49 @@ class MalkiaApplication : Application() {
     var initResult: Result<Unit>? = null
         private set
 
+    @Volatile
+    var activeSession: StoredToken? = null
+        private set
+
     override fun onCreate() {
         super.onCreate()
 
         try {
-            runBlocking {
+            val token = runBlocking {
                 ffiInitApp(filesDir.absolutePath)
+                ffiGetValidSiwsToken(address = null)
             }
 
+            activeSession = token
             initResult = Result.success(Unit)
-
         } catch (e: Throwable) {
+            activeSession = null
             initResult = Result.failure(e)
         }
     }
 }
 
 @Composable
-fun Init(mainActivity: MainActivity, paddingValues: PaddingValues) {
-    val app =
-        LocalContext.current.applicationContext as MalkiaApplication
-
+fun Init(
+    activityResultSender: ActivityResultSender,
+    mainActivity: MainActivity,
+) {
+    val app = LocalContext.current.applicationContext as MalkiaApplication
     val initResult = app.initResult
 
     when {
         initResult == null -> {
-            // should never happen if runBlocking completed
+            // Unreachable once onCreate completes
         }
 
         initResult.isSuccess -> {
-            AppNavigation(mainActivity)
+            if (app.activeSession != null) {
+                AppNavigation(mainActivity)
+            } else {
+                SiwsScreen(
+                    sender = activityResultSender,
+                )
+            }
         }
 
         else -> {
@@ -51,16 +66,6 @@ fun Init(mainActivity: MainActivity, paddingValues: PaddingValues) {
             }
 
             AppErrorPage(mainActivity, body = message)
-
-//            when (val error = initResult.exceptionOrNull()) {
-//                is RustFfiException.AppStorageAlreadyInitialized -> {
-//                    AppNavigation(mainActivity)
-//                }
-//
-//                is RustFfiException -> {
-//                    ShowAppError(error, mainActivity)
-//                }
-//            }
         }
     }
 }
