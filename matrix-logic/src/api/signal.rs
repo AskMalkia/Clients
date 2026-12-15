@@ -3,7 +3,6 @@
 
 use std::time::Duration;
 
-use reqwest::Client;
 use serde::Deserialize;
 
 use crate::FfiMatrixError;
@@ -202,7 +201,7 @@ pub async fn ffi_fetch_signals(is_debug: bool) -> Result<FfiSignals, FfiMatrixEr
 
     runtime
         .spawn(async move {
-            let resp = Client::new()
+            let resp = crate::api::http::http_client()?
                 .get(&url)
                 .timeout(Duration::from_secs(10))
                 .send()

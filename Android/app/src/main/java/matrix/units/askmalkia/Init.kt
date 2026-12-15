@@ -56,7 +56,7 @@ fun Init(
 
         initResult.isSuccess -> {
             if (app.activeSession != null) {
-                AppNavigation(mainActivity)
+                AppNavigation(mainActivity, activityResultSender)
             } else {
                 SiwsScreen(
                     sender = activityResultSender,

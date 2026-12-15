@@ -24,6 +24,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,12 +40,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.solana.mobilewalletadapter.clientlib.ActivityResultSender
+import matrix.units.askmalkia.BuyDialog
+import matrix.units.askmalkia.BuyTarget
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
+import matrix.units.askmalkia.CurrentWallet
 import matrix.units.askmalkia.FfiStockSignal
 import matrix.units.askmalkia.FfiTradeAction
 import matrix.units.askmalkia.MainActivity
 import matrix.units.askmalkia.components.DotsBackground
+import matrix.units.askmalkia.components.GlassButton
 import matrix.units.askmalkia.components.GlassSurface
 import matrix.units.askmalkia.components.LargeText
 import matrix.units.askmalkia.components.SmallText
@@ -77,6 +83,8 @@ private data class SignalUi(
     val size: String,
     val news: String,
     val headline: String?,
+    /** What the Buy button buys. */
+    val buy: BuyTarget,
 )
 
 private sealed interface SignalsState {
@@ -108,21 +116,32 @@ private fun FfiStockSignal.toUi() = SignalUi(
     news = "News ${sentimentLabel.ifBlank { "n/a" }} " +
             "(${String.format(Locale.US, "%+.2f", sentimentScore)}) · $articlesScored articles",
     headline = headlines.firstOrNull()?.let { "“${it.headline}”" },
+    buy = BuyTarget(
+        mint = onchainAddress,
+        symbol = onchainTicker,
+        name = companyName,
+    ),
 )
 
 /**
  * Kev's buy / sell / neutral calls for the top xStocks, from `/signals/full`.
  * Loads on first show; pull down to refresh. A failed refresh keeps the list
- * already on screen.
+ * already on screen. Each card can buy its xStock with USDC.
+ *
+
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SignalsScreen(
     mainActivity: MainActivity,
     navController: NavController,
+    activityResultSender: ActivityResultSender,
     modifier: Modifier = Modifier,
 ) {
     var state by remember { mutableStateOf<SignalsState>(SignalsState.Loading) }
+    val owner by CurrentWallet.addressFlow.collectAsState()
+    // The xStock whose Buy button was pressed; shows the dialog while set.
+    var buyTarget by remember { mutableStateOf<BuyTarget?>(null) }
     var refreshKey by remember { mutableIntStateOf(0) }
     var fetching by remember { mutableStateOf(true) }
     val listState = rememberLazyListState()
@@ -209,6 +228,7 @@ fun SignalsScreen(
                         ) { signal ->
                             SignalCard(
                                 signal = signal,
+                                onBuy = { buyTarget = it },
                                 modifier = Modifier.widthIn(max = maxCardWidth),
                             )
                         }
@@ -216,6 +236,16 @@ fun SignalsScreen(
                 }
             }
         }
+    }
+
+    buyTarget?.let { target ->
+        BuyDialog(
+            target = target,
+            owner = owner,
+            rpcUrl = "http://127.0.0.1:8899",
+            sender = activityResultSender,
+            onDismiss = { buyTarget = null },
+        )
     }
 }
 
@@ -232,7 +262,11 @@ private fun StatusMessage(text: String, maxWidth: Dp) {
 }
 
 @Composable
-private fun SignalCard(signal: SignalUi, modifier: Modifier = Modifier) {
+private fun SignalCard(
+    signal: SignalUi,
+    onBuy: (BuyTarget) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     GlassSurface(
         // GlassSurface adds fillMaxWidth after this, so the card fills the
         // width up to the cap.
@@ -261,6 +295,17 @@ private fun SignalCard(signal: SignalUi, modifier: Modifier = Modifier) {
             SmallText(text = signal.size)
             SmallText(text = signal.news)
             signal.headline?.let { SmallText(text = it, maxLines = 2) }
+
+            GlassButton(
+                textContent = "Buy ${signal.buy.symbol}",
+                callback = { onBuy(signal.buy) },
+                width = 1f,
+                maxWidth = 240.dp,
+                filled = true,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp),
+            )
         }
     }
 }

@@ -45,6 +45,8 @@ import uniffi.matrix_common.VerifyResponse
 import androidx.core.net.toUri
 import matrix.units.askmalkia.AppNavigation
 import matrix.units.askmalkia.CurrentWallet
+import matrix.units.askmalkia.WALLET_CHAIN
+import matrix.units.askmalkia.walletError
 import matrix.units.askmalkia.MainActivity
 import matrix.units.askmalkia.components.CenteredColumn
 
@@ -107,7 +109,10 @@ class WalletSiwsBackend(
             iconUri = iconUri,
             identityName = identityName,
         )
-    )
+    ).apply {
+        // Same chain as transactions: solana:localnet in debug builds.
+        blockchain = WALLET_CHAIN
+    }
 
     override suspend fun connectWallet(sender: ActivityResultSender): String =
         when (val result = walletAdapter.connect(sender)) {
@@ -121,7 +126,7 @@ class WalletSiwsBackend(
                 error("No MWA compatible wallet app found on device.")
 
             is TransactionResult.Failure ->
-                error(result.e.message ?: "Error connecting to wallet")
+                error(walletError(result.message, result.e))
         }
 
     override suspend fun requestChallenge(address: String): SiwsChallenge {
@@ -166,7 +171,7 @@ class WalletSiwsBackend(
                 error("No MWA compatible wallet app found on device.")
 
             is TransactionResult.Failure ->
-                error(result.e.message ?: "Error during message signing")
+                error(walletError(result.message, result.e))
         }
     }
 
@@ -365,7 +370,7 @@ fun SiwsScreen(
 //                }
 
 
-                AppNavigation(mainActivity)
+                AppNavigation(mainActivity, activityResultSender = sender)
             }
 
             is SiwsUiState.Failed -> {

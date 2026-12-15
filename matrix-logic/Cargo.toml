@@ -20,7 +20,7 @@ uniffi = { version = "0.33.0", features = ["cli"] }
 android_log-sys = "0.3.2"
 thiserror = "2.0.21"
 tokio = {version = "1.54.1", features = ["rt", "rt-multi-thread" ], default-features = false}
-reqwest = {version = "0.13.5", features = ["http2", "stream", "rustls", "json"]}
+reqwest = {version = "0.13.5", features = ["http2", "stream", "rustls", "json", "query"]}
 futures-util = "0.3.34"
 arc-swap = "1.9.5"
 camino = "1.2.6"
@@ -42,6 +42,13 @@ solana-rpc-client-api = "4.5"
 solana-account-decoder-client-types = "4.5"
 solana-pubkey = "4.4"
 solana-commitment-config = "3.1"   # still 3.x in the 4.x family; 4.5 itself depends on 3.1
+solana-hash = "4.7.0"
+solana-transaction = {version = "6.0.0", features = ["wincode"]}
+solana-instruction = "4.0.0"
+solana-message = "6.0.0"
+solana-signature = "3.6.0"
+base64 = "0.23.1"
+wincode = "0.6.3"
 
 # wasmtime = "=50.0.3"
 # wasmtime-wasi = "=50.0.3"

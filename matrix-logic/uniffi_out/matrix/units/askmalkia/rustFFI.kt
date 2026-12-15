@@ -746,6 +746,10 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
+    external fun uniffi_matrix_logic_checksum_func_ffi_build_buy_transaction(
+    ): Int
+    external fun uniffi_matrix_logic_checksum_func_ffi_send_signed_transaction(
+    ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_get_valid_siws_token(
     ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_get_server_uri(
@@ -820,6 +824,10 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_matrix_logic_fn_method_ffimatrixerror_ui_message(`ptr`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_matrix_logic_fn_func_ffi_build_buy_transaction(`rpcUrl`: RustBuffer.ByValue,`owner`: RustBuffer.ByValue,`outputMint`: RustBuffer.ByValue,`usdcAmount`: Double,`slippageBps`: Short,`jupiterApiKey`: RustBuffer.ByValue,
+    ): Long
+    external fun uniffi_matrix_logic_fn_func_ffi_send_signed_transaction(`rpcUrl`: RustBuffer.ByValue,`signedTransaction`: RustBuffer.ByValue,
+    ): Long
     external fun uniffi_matrix_logic_fn_func_ffi_get_valid_siws_token(`address`: RustBuffer.ByValue,
     ): Long
     external fun uniffi_matrix_logic_fn_func_ffi_get_server_uri(`isDebug`: Byte,uniffi_out_err: Pointer, 
@@ -957,6 +965,12 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_build_buy_transaction() and 0xFFFF) != 21805) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_send_signed_transaction() and 0xFFFF) != 62353) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_get_valid_siws_token() and 0xFFFF) != 26565) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1227,6 +1241,33 @@ public object FfiConverterUByte: FfiConverter<UByte, Byte> {
 
     override fun write(value: UByte, buf: ByteBuffer) {
         buf.put(value.toByte())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterUShort: FfiConverter<UShort, Short> {
+    override fun lift(value: Short): UShort {
+        return value.toUShort()
+    }
+
+    fun lift(value: Int): UShort {
+        return value.toUShort()
+    }
+
+    override fun read(buf: ByteBuffer): UShort {
+        return lift(buf.getShort())
+    }
+
+    override fun lower(value: UShort): Short {
+        return value.toShort()
+    }
+
+    override fun allocationSize(value: UShort) = 2UL
+
+    override fun write(value: UShort, buf: ByteBuffer) {
+        buf.putShort(value.toShort())
     }
 }
 
@@ -2005,6 +2046,92 @@ public object FfiConverterTypeFfiSiwsClient: FfiConverter<FfiSiwsClient, Long> {
 
     override fun write(value: FfiSiwsClient, buf: ByteBuffer) {
         buf.putLong(lower(value))
+    }
+}
+
+
+
+data class FfiBuyQuote (
+    /**
+     * The unsigned transaction, ready for the wallet's `signTransactions`.
+     */
+    var `transaction`: kotlin.ByteArray
+    , 
+    /**
+     * USDC spent.
+     */
+    var `usdcIn`: kotlin.Double
+    , 
+    /**
+     * Expected xStock amount received, and the least it can be after slippage.
+     */
+    var `outAmount`: kotlin.Double
+    , 
+    var `minOutAmount`: kotlin.Double
+    , 
+    var `outDecimals`: kotlin.UByte
+    , 
+    /**
+     * Price impact in percent (0.12 = 0.12%).
+     */
+    var `priceImpactPct`: kotlin.Double
+    , 
+    /**
+     * The DEXes the route goes through, e.g. "Raydium CLMM → Orca".
+     */
+    var `route`: kotlin.String
+    , 
+    /**
+     * The transaction must be sent before the chain passes this block height.
+     */
+    var `lastValidBlockHeight`: kotlin.ULong
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiBuyQuote: FfiConverterRustBuffer<FfiBuyQuote> {
+    override fun read(buf: ByteBuffer): FfiBuyQuote {
+        return FfiBuyQuote(
+            FfiConverterByteArray.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterUByte.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiBuyQuote) = (
+            FfiConverterByteArray.allocationSize(value.`transaction`) +
+            FfiConverterDouble.allocationSize(value.`usdcIn`) +
+            FfiConverterDouble.allocationSize(value.`outAmount`) +
+            FfiConverterDouble.allocationSize(value.`minOutAmount`) +
+            FfiConverterUByte.allocationSize(value.`outDecimals`) +
+            FfiConverterDouble.allocationSize(value.`priceImpactPct`) +
+            FfiConverterString.allocationSize(value.`route`) +
+            FfiConverterULong.allocationSize(value.`lastValidBlockHeight`)
+    )
+
+    override fun write(value: FfiBuyQuote, buf: ByteBuffer) {
+            FfiConverterByteArray.write(value.`transaction`, buf)
+            FfiConverterDouble.write(value.`usdcIn`, buf)
+            FfiConverterDouble.write(value.`outAmount`, buf)
+            FfiConverterDouble.write(value.`minOutAmount`, buf)
+            FfiConverterUByte.write(value.`outDecimals`, buf)
+            FfiConverterDouble.write(value.`priceImpactPct`, buf)
+            FfiConverterString.write(value.`route`, buf)
+            FfiConverterULong.write(value.`lastValidBlockHeight`, buf)
     }
 }
 
@@ -2859,6 +2986,56 @@ public object FfiConverterSequenceTypeFfiTokenBalance: FfiConverterRustBuffer<Li
 
 
 
+
+        /**
+         * Quotes and builds an unsigned transaction that buys `output_mint` (an
+         * xStock) with `usdc_amount` USDC for `owner`. The wallet signs it with
+         * `signTransactions`, then `ffi_send_signed_transaction` sends it.
+         *
+         * `slippage_bps`: 50 = 0.5%. On a surfpool fork, pools can lag mainnet, so
+         * 100 to 300 is safer. `jupiter_api_key` is optional (keyless works, slower).
+         */
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `ffiBuildBuyTransaction`(`rpcUrl`: kotlin.String, `owner`: kotlin.String, `outputMint`: kotlin.String, `usdcAmount`: kotlin.Double, `slippageBps`: kotlin.UShort, `jupiterApiKey`: kotlin.String?) : FfiBuyQuote {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_ffi_build_buy_transaction(
+        FfiConverterString.lower(`rpcUrl`),
+        FfiConverterString.lower(`owner`),
+        FfiConverterString.lower(`outputMint`),
+        FfiConverterDouble.lower(`usdcAmount`),
+        FfiConverterUShort.lower(`slippageBps`),
+        FfiConverterOptionalString.lower(`jupiterApiKey`),),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
+        // lift function
+        { FfiConverterTypeFfiBuyQuote.lift(it) },
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
+
+        /**
+         * Sends a wallet-signed transaction to `rpc_url` and waits for confirmation.
+         * Returns the transaction signature (base58).
+         */
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `ffiSendSignedTransaction`(`rpcUrl`: kotlin.String, `signedTransaction`: kotlin.ByteArray) : kotlin.String {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_ffi_send_signed_transaction(
+        FfiConverterString.lower(`rpcUrl`),
+        FfiConverterByteArray.lower(`signedTransaction`),),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
+        // lift function
+        { FfiConverterString.lift(it) },
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
 
     @Throws(FfiMatrixException::class)
     @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")

@@ -13,6 +13,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.solana.mobilewalletadapter.clientlib.ActivityResultSender
 import kotlinx.serialization.Serializable
 import matrix.units.askmalkia.components.CenteredColumn
 import matrix.units.askmalkia.signals.SignalsScreen
@@ -48,7 +49,7 @@ data class ErrorRoute(
 
 @Composable
 fun AppNavigation(
-    mainActivity: MainActivity,
+    mainActivity: MainActivity, activityResultSender: ActivityResultSender
 ) {
     val navController = rememberNavController()
 
@@ -61,7 +62,7 @@ fun AppNavigation(
         }
 
         composable<RouteSignals> {
-            SignalsScreen(mainActivity, navController)
+            SignalsScreen(mainActivity, navController, activityResultSender = activityResultSender)
         }
 
         composable<RouteListExtensions> {
