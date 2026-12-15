@@ -47,6 +47,9 @@ import matrix.units.askmalkia.serverUri
 import uniffi.matrix_common.ChallengeResponse
 import uniffi.matrix_common.VerifyResponse
 import androidx.core.net.toUri
+import androidx.navigation.NavController
+import matrix.units.askmalkia.AppNavigation
+import matrix.units.askmalkia.MainActivity
 import matrix.units.askmalkia.components.CenteredColumn
 
 data class SiwsChallenge(
@@ -239,6 +242,7 @@ private tailrec fun Context.findComponentActivity(): ComponentActivity = when (t
 @Composable
 fun SiwsScreen(
     sender: ActivityResultSender,
+    mainActivity: MainActivity,
     modifier: Modifier = Modifier,
     viewModel: SiwsViewModel = viewModel {
         SiwsViewModel(backend = WalletSiwsBackend())
@@ -250,15 +254,16 @@ fun SiwsScreen(
         modifier = modifier
             .padding(8.dp),
     ) {
-        Text(
-            text = "Sign In with Solana",
-            style = MaterialTheme.typography.headlineSmall,
-        )
-
-        Spacer(Modifier.height(8.dp))
-
         when (val state = uiState) {
             SiwsUiState.SignedOut -> {
+
+                Text(
+                    text = "Sign In with Solana",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+
+                Spacer(Modifier.height(8.dp))
+
                 Text(
                     text = "Connect a Solana wallet to request a sign-in challenge.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -274,10 +279,26 @@ fun SiwsScreen(
             }
 
             SiwsUiState.RequestingChallenge -> {
+
+                Text(
+                    text = "Sign In with Solana",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+
+                Spacer(Modifier.height(8.dp))
+
                 LoadingRow(label = "Connecting wallet and requesting challenge...")
             }
 
             is SiwsUiState.AwaitingSignature -> {
+
+                Text(
+                    text = "Sign In with Solana",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+
+                Spacer(Modifier.height(8.dp))
+
                 ChallengeCard(challenge = state.challenge)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -299,37 +320,48 @@ fun SiwsScreen(
             }
 
             is SiwsUiState.Verifying -> {
+
+                Text(
+                    text = "Sign In with Solana",
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+
+                Spacer(Modifier.height(8.dp))
+                
                 ChallengeCard(challenge = state.challenge)
                 LoadingRow(label = "Verifying signature...")
             }
 
             is SiwsUiState.SignedIn -> {
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Text(
-                            text = "Signed In",
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            text = "Address: ${state.session.address}",
-                            style = MaterialTheme.typography.bodySmall,
-                            fontFamily = FontFamily.Monospace,
-                        )
-                        Text(
-                            text = "Expires: ${state.session.expiresAt}",
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-                    }
-                }
-                OutlinedButton(
-                    onClick = { viewModel.onSignOut() },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Sign Out")
-                }
+//                Card(modifier = Modifier.fillMaxWidth()) {
+//                    Column(
+//                        modifier = Modifier.padding(16.dp),
+//                        verticalArrangement = Arrangement.spacedBy(6.dp),
+//                    ) {
+//                        Text(
+//                            text = "Signed In",
+//                            style = MaterialTheme.typography.titleMedium,
+//                        )
+//                        Text(
+//                            text = "Address: ${state.session.address}",
+//                            style = MaterialTheme.typography.bodySmall,
+//                            fontFamily = FontFamily.Monospace,
+//                        )
+//                        Text(
+//                            text = "Expires: ${state.session.expiresAt}",
+//                            style = MaterialTheme.typography.bodySmall,
+//                        )
+//                    }
+//                }
+//                OutlinedButton(
+//                    onClick = { viewModel.onSignOut() },
+//                    modifier = Modifier.fillMaxWidth(),
+//                ) {
+//                    Text("Sign Out")
+//                }
+
+
+                AppNavigation(mainActivity)
             }
 
             is SiwsUiState.Failed -> {

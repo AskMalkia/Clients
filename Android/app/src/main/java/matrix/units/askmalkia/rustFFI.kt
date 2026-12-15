@@ -758,6 +758,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_version(
     ): Int
+    external fun uniffi_matrix_logic_checksum_func_ffi_fetch_signals(
+    ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_encode_base58(
     ): Int
     external fun uniffi_matrix_logic_checksum_method_ffifcmapiclient_delete_token(
@@ -828,6 +830,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_matrix_logic_fn_func_ffi_version(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_matrix_logic_fn_func_ffi_fetch_signals(`isDebug`: Byte,
+    ): Long
     external fun uniffi_matrix_logic_fn_func_ffi_encode_base58(`data`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_matrix_logic_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
@@ -965,6 +969,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_version() and 0xFFFF) != 60393) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_fetch_signals() and 0xFFFF) != 47795) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_encode_base58() and 0xFFFF) != 3283) {
@@ -1187,6 +1194,52 @@ private class JavaLangRefCleanable(
     val cleanable: java.lang.ref.Cleaner.Cleanable
 ) : UniffiCleaner.Cleanable {
     override fun clean() = cleanable.clean()
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterLong: FfiConverter<Long, Long> {
+    override fun lift(value: Long): Long {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Long {
+        return buf.getLong()
+    }
+
+    override fun lower(value: Long): Long {
+        return value
+    }
+
+    override fun allocationSize(value: Long) = 8UL
+
+    override fun write(value: Long, buf: ByteBuffer) {
+        buf.putLong(value)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterDouble: FfiConverter<Double, Double> {
+    override fun lift(value: Double): Double {
+        return value
+    }
+
+    override fun read(buf: ByteBuffer): Double {
+        return buf.getDouble()
+    }
+
+    override fun lower(value: Double): Double {
+        return value
+    }
+
+    override fun allocationSize(value: Double) = 8UL
+
+    override fun write(value: Double, buf: ByteBuffer) {
+        buf.putDouble(value)
+    }
 }
 
 /**
@@ -1900,6 +1953,264 @@ public object FfiConverterTypeFfiSiwsClient: FfiConverter<FfiSiwsClient, Long> {
 
 
 
+data class FfiHeadline (
+    var `headline`: kotlin.String
+    , 
+    /**
+     * Per-article sentiment, -1.0 ..= 1.0.
+     */
+    var `sentiment`: kotlin.Double
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiHeadline: FfiConverterRustBuffer<FfiHeadline> {
+    override fun read(buf: ByteBuffer): FfiHeadline {
+        return FfiHeadline(
+            FfiConverterString.read(buf),
+            FfiConverterDouble.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiHeadline) = (
+            FfiConverterString.allocationSize(value.`headline`) +
+            FfiConverterDouble.allocationSize(value.`sentiment`)
+    )
+
+    override fun write(value: FfiHeadline, buf: ByteBuffer) {
+            FfiConverterString.write(value.`headline`, buf)
+            FfiConverterDouble.write(value.`sentiment`, buf)
+    }
+}
+
+
+
+data class FfiSignals (
+    /**
+     * "loading", "ready" or "failed: ..." on the server.
+     */
+    var `kevStatus`: kotlin.String
+    , 
+    /**
+     * The newest call among the signals, unix seconds.
+     */
+    var `updatedAt`: kotlin.Long?
+    , 
+    /**
+     * Largest company market cap first.
+     */
+    var `signals`: List<FfiStockSignal>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSignals: FfiConverterRustBuffer<FfiSignals> {
+    override fun read(buf: ByteBuffer): FfiSignals {
+        return FfiSignals(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalLong.read(buf),
+            FfiConverterSequenceTypeFfiStockSignal.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiSignals) = (
+            FfiConverterString.allocationSize(value.`kevStatus`) +
+            FfiConverterOptionalLong.allocationSize(value.`updatedAt`) +
+            FfiConverterSequenceTypeFfiStockSignal.allocationSize(value.`signals`)
+    )
+
+    override fun write(value: FfiSignals, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kevStatus`, buf)
+            FfiConverterOptionalLong.write(value.`updatedAt`, buf)
+            FfiConverterSequenceTypeFfiStockSignal.write(value.`signals`, buf)
+    }
+}
+
+
+
+data class FfiStockSignal (
+    /**
+     * 1 = largest company market cap.
+     */
+    var `rank`: kotlin.Long
+    , 
+    /**
+     * Underlying listed ticker, e.g. "NVDA".
+     */
+    var `ticker`: kotlin.String
+    , 
+    var `companyName`: kotlin.String
+    , 
+    /**
+     * The token's ticker, e.g. "NVDAX".
+     */
+    var `onchainTicker`: kotlin.String
+    , 
+    /**
+     * Solana mint address.
+     */
+    var `onchainAddress`: kotlin.String
+    , 
+    var `industry`: kotlin.String?
+    , 
+    var `action`: FfiTradeAction
+    , 
+    /**
+     * Kev's probabilities, 0.0 ..= 1.0; they add up to 1.
+     */
+    var `pBuy`: kotlin.Double
+    , 
+    var `pSell`: kotlin.Double
+    , 
+    /**
+     * News sentiment Kev was shown, -1.0 ..= 1.0, and its label
+     * ("positive", "negative" or "neutral").
+     */
+    var `sentimentScore`: kotlin.Double
+    , 
+    var `sentimentLabel`: kotlin.String
+    , 
+    var `articlesScored`: kotlin.Long
+    , 
+    /**
+     * Newest first.
+     */
+    var `headlines`: List<FfiHeadline>
+    , 
+    /**
+     * The real stock's price when Kev made the call (Finnhub).
+     */
+    var `stockPriceUsd`: kotlin.Double?
+    , 
+    /**
+     * The token's latest price and 24h change (CoinGecko).
+     */
+    var `tokenPriceUsd`: kotlin.Double?
+    , 
+    var `change24hPct`: kotlin.Double?
+    , 
+    /**
+     * Token price versus the stock, in percent.
+     */
+    var `gapVsStockPct`: kotlin.Double?
+    , 
+    var `companyMarketCapUsd`: kotlin.Double?
+    , 
+    /**
+     * Latest liquidity on Solana DEXs (Jupiter).
+     */
+    var `dexLiquidityUsd`: kotlin.Double?
+    , 
+    /**
+     * When Kev made this call, unix seconds.
+     */
+    var `updatedAt`: kotlin.Long
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiStockSignal: FfiConverterRustBuffer<FfiStockSignal> {
+    override fun read(buf: ByteBuffer): FfiStockSignal {
+        return FfiStockSignal(
+            FfiConverterLong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterTypeFfiTradeAction.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterLong.read(buf),
+            FfiConverterSequenceTypeFfiHeadline.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterOptionalDouble.read(buf),
+            FfiConverterLong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiStockSignal) = (
+            FfiConverterLong.allocationSize(value.`rank`) +
+            FfiConverterString.allocationSize(value.`ticker`) +
+            FfiConverterString.allocationSize(value.`companyName`) +
+            FfiConverterString.allocationSize(value.`onchainTicker`) +
+            FfiConverterString.allocationSize(value.`onchainAddress`) +
+            FfiConverterOptionalString.allocationSize(value.`industry`) +
+            FfiConverterTypeFfiTradeAction.allocationSize(value.`action`) +
+            FfiConverterDouble.allocationSize(value.`pBuy`) +
+            FfiConverterDouble.allocationSize(value.`pSell`) +
+            FfiConverterDouble.allocationSize(value.`sentimentScore`) +
+            FfiConverterString.allocationSize(value.`sentimentLabel`) +
+            FfiConverterLong.allocationSize(value.`articlesScored`) +
+            FfiConverterSequenceTypeFfiHeadline.allocationSize(value.`headlines`) +
+            FfiConverterOptionalDouble.allocationSize(value.`stockPriceUsd`) +
+            FfiConverterOptionalDouble.allocationSize(value.`tokenPriceUsd`) +
+            FfiConverterOptionalDouble.allocationSize(value.`change24hPct`) +
+            FfiConverterOptionalDouble.allocationSize(value.`gapVsStockPct`) +
+            FfiConverterOptionalDouble.allocationSize(value.`companyMarketCapUsd`) +
+            FfiConverterOptionalDouble.allocationSize(value.`dexLiquidityUsd`) +
+            FfiConverterLong.allocationSize(value.`updatedAt`)
+    )
+
+    override fun write(value: FfiStockSignal, buf: ByteBuffer) {
+            FfiConverterLong.write(value.`rank`, buf)
+            FfiConverterString.write(value.`ticker`, buf)
+            FfiConverterString.write(value.`companyName`, buf)
+            FfiConverterString.write(value.`onchainTicker`, buf)
+            FfiConverterString.write(value.`onchainAddress`, buf)
+            FfiConverterOptionalString.write(value.`industry`, buf)
+            FfiConverterTypeFfiTradeAction.write(value.`action`, buf)
+            FfiConverterDouble.write(value.`pBuy`, buf)
+            FfiConverterDouble.write(value.`pSell`, buf)
+            FfiConverterDouble.write(value.`sentimentScore`, buf)
+            FfiConverterString.write(value.`sentimentLabel`, buf)
+            FfiConverterLong.write(value.`articlesScored`, buf)
+            FfiConverterSequenceTypeFfiHeadline.write(value.`headlines`, buf)
+            FfiConverterOptionalDouble.write(value.`stockPriceUsd`, buf)
+            FfiConverterOptionalDouble.write(value.`tokenPriceUsd`, buf)
+            FfiConverterOptionalDouble.write(value.`change24hPct`, buf)
+            FfiConverterOptionalDouble.write(value.`gapVsStockPct`, buf)
+            FfiConverterOptionalDouble.write(value.`companyMarketCapUsd`, buf)
+            FfiConverterOptionalDouble.write(value.`dexLiquidityUsd`, buf)
+            FfiConverterLong.write(value.`updatedAt`, buf)
+    }
+}
+
+
+
 data class StoredToken (
     var `address`: kotlin.String
     , 
@@ -2094,6 +2405,105 @@ public object FfiConverterTypeFfiMatrixError : FfiConverterRustBuffer<FfiMatrixE
 
 
 
+enum class FfiTradeAction {
+    
+    BUY,
+    SELL,
+    NEUTRAL;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiTradeAction: FfiConverterRustBuffer<FfiTradeAction> {
+    override fun read(buf: ByteBuffer) = try {
+        FfiTradeAction.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: FfiTradeAction) = 4UL
+
+    override fun write(value: FfiTradeAction, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalLong: FfiConverterRustBuffer<kotlin.Long?> {
+    override fun read(buf: ByteBuffer): kotlin.Long? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterLong.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Long?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterLong.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Long?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterLong.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalDouble: FfiConverterRustBuffer<kotlin.Double?> {
+    override fun read(buf: ByteBuffer): kotlin.Double? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterDouble.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Double?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterDouble.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Double?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterDouble.write(value, buf)
+        }
+    }
+}
+
+
+
+
 /**
  * @suppress
  */
@@ -2151,6 +2561,62 @@ public object FfiConverterOptionalTypeStoredToken: FfiConverterRustBuffer<Stored
         } else {
             buf.put(1)
             FfiConverterTypeStoredToken.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiHeadline: FfiConverterRustBuffer<List<FfiHeadline>> {
+    override fun read(buf: ByteBuffer): List<FfiHeadline> {
+        val len = buf.getInt()
+        return List<FfiHeadline>(len) {
+            FfiConverterTypeFfiHeadline.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiHeadline>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiHeadline.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiHeadline>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiHeadline.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiStockSignal: FfiConverterRustBuffer<List<FfiStockSignal>> {
+    override fun read(buf: ByteBuffer): List<FfiStockSignal> {
+        val len = buf.getInt()
+        return List<FfiStockSignal>(len) {
+            FfiConverterTypeFfiStockSignal.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiStockSignal>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiStockSignal.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiStockSignal>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiStockSignal.write(it, buf)
         }
     }
 }
@@ -2246,6 +2712,25 @@ public object FfiConverterOptionalTypeStoredToken: FfiConverterRustBuffer<Stored
     )
     }
     
+
+        /**
+         * The current signals with their stocks' data, largest company first.
+         */
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `ffiFetchSignals`(`isDebug`: kotlin.Boolean) : FfiSignals {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_ffi_fetch_signals(
+        FfiConverterBoolean.lower(`isDebug`),),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
+        // lift function
+        { FfiConverterTypeFfiSignals.lift(it) },
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
  fun `ffiEncodeBase58`(`data`: kotlin.ByteArray): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCall() { _status ->

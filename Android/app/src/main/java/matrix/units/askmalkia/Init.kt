@@ -55,6 +55,7 @@ fun Init(
             } else {
                 SiwsScreen(
                     sender = activityResultSender,
+                    mainActivity = mainActivity
                 )
             }
         }

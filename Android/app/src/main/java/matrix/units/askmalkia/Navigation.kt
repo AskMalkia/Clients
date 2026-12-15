@@ -19,6 +19,7 @@ import matrix.units.askmalkia.components.CenteredColumn
 @Serializable
 object RouteDashboard
 
+
 @Serializable
 object RouteDownloadLLM
 
@@ -89,12 +90,7 @@ fun AppNavigation(
 
 @Composable
 fun DashboardScreen(mainActivity: MainActivity, navController: NavController) {
-    CenteredColumn(content = {
-        Text("Dashboard >>>>>>")
-        Spacer(Modifier.height(20.dp))
-
-//        VerifyExistingFileScreen(navController = navController)
-    })
+    SignalsScreen(mainActivity = mainActivity, navController = navController)
 }
 
 
