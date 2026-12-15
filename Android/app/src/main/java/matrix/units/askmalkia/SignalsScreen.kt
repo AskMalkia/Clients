@@ -49,6 +49,7 @@ import matrix.units.askmalkia.CurrentWallet
 import matrix.units.askmalkia.FfiStockSignal
 import matrix.units.askmalkia.FfiTradeAction
 import matrix.units.askmalkia.MainActivity
+import matrix.units.askmalkia.RPC_URL
 import matrix.units.askmalkia.components.DotsBackground
 import matrix.units.askmalkia.components.GlassButton
 import matrix.units.askmalkia.components.GlassSurface
@@ -242,7 +243,7 @@ fun SignalsScreen(
         BuyDialog(
             target = target,
             owner = owner,
-            rpcUrl = "http://127.0.0.1:8899",
+            rpcUrl = RPC_URL,
             sender = activityResultSender,
             onDismiss = { buyTarget = null },
         )

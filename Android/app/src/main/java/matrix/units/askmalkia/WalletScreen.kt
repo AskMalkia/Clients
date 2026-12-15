@@ -72,6 +72,8 @@ private data class HoldingUi(
     /** Kev's call, when this xStock is in the signals list. */
     val action: FfiTradeAction?,
     val detail: String?,
+    /** What the Sell button sells; `null` for tokens that are not xStocks. */
+    val sell: SellTarget?,
 )
 
 @Immutable
@@ -96,8 +98,9 @@ private sealed interface WalletState {
  * call and a value when the stock is in the signals list), then other tokens.
  * Pull down to refresh.
  *
- * The wallet is the signed-in one from [CurrentWallet].
- *
+ * The wallet is the signed-in one from [CurrentWallet]. Each xStock can be
+ * sold for USDC; the holdings refresh after a sale. Balances and sales both
+ * use [rpcUrl], so they always see the same chain.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,6 +111,8 @@ fun WalletScreen(
     modifier: Modifier = Modifier,
 ) {
     var state by remember { mutableStateOf<WalletState>(WalletState.Loading) }
+    // The xStock whose Sell button was pressed; shows the dialog while set.
+    var sellTarget by remember { mutableStateOf<SellTarget?>(null) }
     var refreshKey by remember { mutableIntStateOf(0) }
     var fetching by remember { mutableStateOf(true) }
     val listState = rememberLazyListState()
@@ -224,7 +229,11 @@ fun WalletScreen(
                             }
                         } else {
                             items(w.xStocks, key = { it.key }, contentType = { "holding" }) {
-                                HoldingCard(it, Modifier.widthIn(max = maxCardWidth))
+                                HoldingCard(
+                                    holding = it,
+                                    onSell = { target -> sellTarget = target },
+                                    modifier = Modifier.widthIn(max = maxCardWidth),
+                                )
                             }
                         }
 
@@ -233,13 +242,31 @@ fun WalletScreen(
                                 SectionTitle("Other tokens", maxCardWidth)
                             }
                             items(w.others, key = { it.key }, contentType = { "holding" }) {
-                                HoldingCard(it, Modifier.widthIn(max = maxCardWidth))
+                                HoldingCard(
+                                    holding = it,
+                                    onSell = {},
+                                    modifier = Modifier.widthIn(max = maxCardWidth),
+                                )
                             }
                         }
                     }
                 }
             }
         }
+    }
+
+    sellTarget?.let { target ->
+        SellDialog(
+            target = target,
+            owner = owner,
+            rpcUrl = rpcUrl,
+            sender = mainActivity.activityResultSender,
+            onDismiss = { sold ->
+                sellTarget = null
+                // Show the new balances: less of the xStock, more USDC.
+                if (sold) refreshKey++
+            },
+        )
     }
 }
 
@@ -293,7 +320,11 @@ private fun SectionTitle(text: String, maxWidth: Dp) {
 }
 
 @Composable
-private fun HoldingCard(holding: HoldingUi, modifier: Modifier = Modifier) {
+private fun HoldingCard(
+    holding: HoldingUi,
+    onSell: (SellTarget) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     GlassSurface(
         modifier = modifier,
         percentage = 12,
@@ -324,6 +355,18 @@ private fun HoldingCard(holding: HoldingUi, modifier: Modifier = Modifier) {
                     }
                     holding.detail?.let { SmallText(text = it, maxLines = 1) }
                 }
+            }
+            holding.sell?.let { target ->
+                GlassButton(
+                    textContent = "Sell ${target.symbol}",
+                    callback = { onSell(target) },
+                    width = 1f,
+                    maxWidth = 240.dp,
+                    filled = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                )
             }
         }
     }
@@ -405,6 +448,16 @@ private fun buildWallet(balances: FfiWalletBalances, signals: Result<FfiSignals>
             isXStock = isXStock,
             action = signal?.action,
             detail = signal?.let { "Buy ${walletPercent(it.pBuy)} · rank #${it.rank}" },
+            sell = if (isXStock) {
+                SellTarget(
+                    mint = t.mint,
+                    symbol = symbol,
+                    name = t.name ?: signal?.companyName ?: symbol,
+                    held = t.uiAmount,
+                )
+            } else {
+                null
+            },
         )
         if (isXStock) xStocks += holding else others += holding
     }

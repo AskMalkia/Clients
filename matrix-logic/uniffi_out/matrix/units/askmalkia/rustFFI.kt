@@ -748,6 +748,8 @@ internal object IntegrityCheckingUniffiLib {
     internal fun ensureInitialized() = Unit
     external fun uniffi_matrix_logic_checksum_func_ffi_build_buy_transaction(
     ): Int
+    external fun uniffi_matrix_logic_checksum_func_ffi_build_sell_transaction(
+    ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_send_signed_transaction(
     ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_get_valid_siws_token(
@@ -825,6 +827,8 @@ internal object UniffiLib {
     external fun uniffi_matrix_logic_fn_method_ffimatrixerror_ui_message(`ptr`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_matrix_logic_fn_func_ffi_build_buy_transaction(`rpcUrl`: RustBuffer.ByValue,`owner`: RustBuffer.ByValue,`outputMint`: RustBuffer.ByValue,`usdcAmount`: Double,`slippageBps`: Short,`jupiterApiKey`: RustBuffer.ByValue,
+    ): Long
+    external fun uniffi_matrix_logic_fn_func_ffi_build_sell_transaction(`rpcUrl`: RustBuffer.ByValue,`owner`: RustBuffer.ByValue,`inputMint`: RustBuffer.ByValue,`tokenAmount`: Double,`slippageBps`: Short,`jupiterApiKey`: RustBuffer.ByValue,
     ): Long
     external fun uniffi_matrix_logic_fn_func_ffi_send_signed_transaction(`rpcUrl`: RustBuffer.ByValue,`signedTransaction`: RustBuffer.ByValue,
     ): Long
@@ -966,6 +970,9 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_build_buy_transaction() and 0xFFFF) != 21805) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_build_sell_transaction() and 0xFFFF) != 56093) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_send_signed_transaction() and 0xFFFF) != 62353) {
@@ -2178,6 +2185,95 @@ public object FfiConverterTypeFfiHeadline: FfiConverterRustBuffer<FfiHeadline> {
 
 
 
+data class FfiSellQuote (
+    /**
+     * The unsigned transaction, ready for the wallet's `signTransactions`.
+     */
+    var `transaction`: kotlin.ByteArray
+    , 
+    /**
+     * xStock amount sold, as the wallet shows it.
+     */
+    var `tokenIn`: kotlin.Double
+    , 
+    /**
+     * `true` when this sells the whole balance (nothing is left behind).
+     */
+    var `sellsAll`: kotlin.Boolean
+    , 
+    /**
+     * Expected USDC received, and the least it can be after slippage.
+     */
+    var `usdcOut`: kotlin.Double
+    , 
+    var `minUsdcOut`: kotlin.Double
+    , 
+    /**
+     * Price impact in percent (0.12 = 0.12%).
+     */
+    var `priceImpactPct`: kotlin.Double
+    , 
+    /**
+     * The DEXes the route goes through, e.g. "Raydium CLMM → Orca".
+     */
+    var `route`: kotlin.String
+    , 
+    /**
+     * The transaction must be sent before the chain passes this block height.
+     */
+    var `lastValidBlockHeight`: kotlin.ULong
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiSellQuote: FfiConverterRustBuffer<FfiSellQuote> {
+    override fun read(buf: ByteBuffer): FfiSellQuote {
+        return FfiSellQuote(
+            FfiConverterByteArray.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiSellQuote) = (
+            FfiConverterByteArray.allocationSize(value.`transaction`) +
+            FfiConverterDouble.allocationSize(value.`tokenIn`) +
+            FfiConverterBoolean.allocationSize(value.`sellsAll`) +
+            FfiConverterDouble.allocationSize(value.`usdcOut`) +
+            FfiConverterDouble.allocationSize(value.`minUsdcOut`) +
+            FfiConverterDouble.allocationSize(value.`priceImpactPct`) +
+            FfiConverterString.allocationSize(value.`route`) +
+            FfiConverterULong.allocationSize(value.`lastValidBlockHeight`)
+    )
+
+    override fun write(value: FfiSellQuote, buf: ByteBuffer) {
+            FfiConverterByteArray.write(value.`transaction`, buf)
+            FfiConverterDouble.write(value.`tokenIn`, buf)
+            FfiConverterBoolean.write(value.`sellsAll`, buf)
+            FfiConverterDouble.write(value.`usdcOut`, buf)
+            FfiConverterDouble.write(value.`minUsdcOut`, buf)
+            FfiConverterDouble.write(value.`priceImpactPct`, buf)
+            FfiConverterString.write(value.`route`, buf)
+            FfiConverterULong.write(value.`lastValidBlockHeight`, buf)
+    }
+}
+
+
+
 data class FfiSignals (
     /**
      * "loading", "ready" or "failed: ..." on the server.
@@ -3011,6 +3107,36 @@ public object FfiConverterSequenceTypeFfiTokenBalance: FfiConverterRustBuffer<Li
         { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
         // lift function
         { FfiConverterTypeFfiBuyQuote.lift(it) },
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
+
+        /**
+         * Quotes and builds an unsigned transaction that sells `token_amount` of
+         * `input_mint` (an xStock, in whole tokens as the wallet shows them) for
+         * USDC, for `owner`. The wallet signs it with `signTransactions`, then
+         * `ffi_send_signed_transaction` sends it, the same as a buy.
+         *
+         * The balance is read from `rpc_url` first: entering the full balance (or
+         * the wallet's shown amount) sells all of it.
+         */
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `ffiBuildSellTransaction`(`rpcUrl`: kotlin.String, `owner`: kotlin.String, `inputMint`: kotlin.String, `tokenAmount`: kotlin.Double, `slippageBps`: kotlin.UShort, `jupiterApiKey`: kotlin.String?) : FfiSellQuote {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_ffi_build_sell_transaction(
+        FfiConverterString.lower(`rpcUrl`),
+        FfiConverterString.lower(`owner`),
+        FfiConverterString.lower(`inputMint`),
+        FfiConverterDouble.lower(`tokenAmount`),
+        FfiConverterUShort.lower(`slippageBps`),
+        FfiConverterOptionalString.lower(`jupiterApiKey`),),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
+        // lift function
+        { FfiConverterTypeFfiSellQuote.lift(it) },
         // Error FFI converter
         FfiMatrixException.ErrorHandler,
     )

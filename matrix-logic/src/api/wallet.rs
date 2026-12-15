@@ -91,12 +91,32 @@ pub async fn ffi_wallet_balances(
 ) -> Result<FfiWalletBalances, FfiMatrixError> {
     let owner_key = Pubkey::from_str(owner.trim())
         .map_err(|e| FfiMatrixError::Http(format!("invalid wallet address {owner}: {e}")))?;
+    let rpc_url = device_rpc_url(&rpc_url);
     let runtime = crate::Utils::tokio_runtime()?;
 
     runtime
         .spawn(async move { load_balances(&rpc_url, owner_key).await })
         .await
         .map_err(|error| FfiMatrixError::Init(error.to_string()))?
+}
+
+/// `rpc_url` with a "localhost" host replaced by "127.0.0.1".
+///
+/// On Android, Rust's resolver fails to look up "localhost" ("failed to
+/// lookup address information"), while the IP literal needs no lookup. Every
+/// RPC call in the FFI goes through this, so any screen can pass either form.
+pub(crate) fn device_rpc_url(rpc_url: &str) -> String {
+    let url = rpc_url.trim();
+    for scheme in ["http://", "https://"] {
+        if let Some(rest) = url.strip_prefix(scheme)
+            && rest.len() >= 9
+            && rest[..9].eq_ignore_ascii_case("localhost")
+            && matches!(rest.as_bytes().get(9), None | Some(b':') | Some(b'/'))
+        {
+            return format!("{scheme}127.0.0.1{}", &rest[9..]);
+        }
+    }
+    url.to_string()
 }
 
 fn rpc_err(what: &str, e: impl std::fmt::Display) -> FfiMatrixError {
@@ -165,7 +185,11 @@ async fn load_balances(rpc_url: &str, owner: Pubkey) -> Result<FfiWalletBalances
 
 /// One token account from jsonParsed data, or `None` when it is empty or not
 /// a token account.
-fn parse_token_account(address: &str, parsed: &Value, is_2022: bool) -> Option<FfiTokenBalance> {
+pub(crate) fn parse_token_account(
+    address: &str,
+    parsed: &Value,
+    is_2022: bool,
+) -> Option<FfiTokenBalance> {
     let info = parsed.get("info")?;
     let mint = info.get("mint")?.as_str()?.to_string();
     let amount = info.get("tokenAmount")?;
@@ -274,6 +298,30 @@ mod tests {
         assert_eq!(t.ui_amount, "25");
         assert_eq!(t.ui_amount_value, 25.0);
         assert!(t.is_token_2022);
+    }
+
+    #[test]
+    fn localhost_becomes_an_ip() {
+        assert_eq!(
+            device_rpc_url("http://localhost:8899"),
+            "http://127.0.0.1:8899"
+        );
+        assert_eq!(
+            device_rpc_url(" http://LocalHost:8899/ "),
+            "http://127.0.0.1:8899/"
+        );
+        assert_eq!(
+            device_rpc_url("http://127.0.0.1:8899"),
+            "http://127.0.0.1:8899"
+        );
+        assert_eq!(
+            device_rpc_url("https://api.mainnet-beta.solana.com"),
+            "https://api.mainnet-beta.solana.com"
+        );
+        assert_eq!(
+            device_rpc_url("http://localhost.example.com"),
+            "http://localhost.example.com"
+        );
     }
 
     #[test]

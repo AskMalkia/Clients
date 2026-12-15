@@ -30,10 +30,9 @@ object CurrentWallet {
     }
 }
 
-/*
-val owner by CurrentWallet.addressFlow.collectAsState()
-
-owner?.let { address ->
-    WalletScreen(owner = address, rpcUrl = "http://10.0.2.2:8899")
-}
+/**
+ * The Solana RPC every screen and dialog uses: surfpool on this device.
+ * An IP, not "localhost" (the FFI also rewrites "localhost" to this IP,
+ * because the name cannot be looked up from Rust on Android).
  */
+const val RPC_URL = "http://127.0.0.1:8899"

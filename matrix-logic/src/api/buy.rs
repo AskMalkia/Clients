@@ -1,9 +1,11 @@
-//! Buying an xStock with USDC through Jupiter, against any Solana RPC: a
-//! local surfpool fork (http://127.0.0.1:8899) or mainnet.
+//! Buying an xStock with USDC, and selling it back for USDC, through Jupiter,
+//! against any Solana RPC: a local surfpool fork (http://127.0.0.1:8899) or
+//! mainnet.
 //!
 //! Two steps, with the wallet signing in between (on the phone, over MWA):
 //!
-//! 1. `ffi_build_buy_transaction`: Jupiter `/swap/v2/build` returns the swap
+//! 1. `ffi_build_buy_transaction` / `ffi_build_sell_transaction`: Jupiter
+//!    `/swap/v2/build` returns the swap
 //!    instructions and its address lookup tables; they are compiled into an
 //!    unsigned v0 transaction with a recent blockhash from `rpc_url`, so the
 //!    transaction is valid on that network (surfpool's blockhash for surfpool).
@@ -48,6 +50,25 @@ pub struct FfiBuyQuote {
     pub out_amount: f64,
     pub min_out_amount: f64,
     pub out_decimals: u8,
+    /// Price impact in percent (0.12 = 0.12%).
+    pub price_impact_pct: f64,
+    /// The DEXes the route goes through, e.g. "Raydium CLMM → Orca".
+    pub route: String,
+    /// The transaction must be sent before the chain passes this block height.
+    pub last_valid_block_height: u64,
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct FfiSellQuote {
+    /// The unsigned transaction, ready for the wallet's `signTransactions`.
+    pub transaction: Vec<u8>,
+    /// xStock amount sold, as the wallet shows it.
+    pub token_in: f64,
+    /// `true` when this sells the whole balance (nothing is left behind).
+    pub sells_all: bool,
+    /// Expected USDC received, and the least it can be after slippage.
+    pub usdc_out: f64,
+    pub min_usdc_out: f64,
     /// Price impact in percent (0.12 = 0.12%).
     pub price_impact_pct: f64,
     /// The DEXes the route goes through, e.g. "Raydium CLMM → Orca".
@@ -132,6 +153,39 @@ fn rpc_err(what: &str, e: &(dyn std::error::Error + 'static)) -> FfiMatrixError 
     FfiMatrixError::Http(text)
 }
 
+/// A failed send with the simulation logs written out. The plain error only
+/// says "N log messages"; the lines that matter are the program that failed,
+/// what it logged just before it failed, and the instruction it was in.
+fn send_err(rpc_url: &str, e: &solana_rpc_client_api::client_error::Error) -> FfiMatrixError {
+    use solana_rpc_client_api::{
+        client_error::ErrorKind,
+        request::{RpcError, RpcResponseErrorData},
+    };
+    let logs = match e.kind() {
+        ErrorKind::RpcError(RpcError::RpcResponseError {
+            data: RpcResponseErrorData::SendTransactionPreflightFailure(sim),
+            ..
+        }) => sim.logs.clone().unwrap_or_default(),
+        _ => Vec::new(),
+    };
+    let FfiMatrixError::Http(mut text) =
+        rpc_err(&format!("the swap failed (sent to {rpc_url})"), e)
+    else {
+        unreachable!()
+    };
+    if !logs.is_empty() {
+        // The interesting part is at the end: the innermost program that
+        // failed and the lines it logged right before.
+        let tail = logs.len().saturating_sub(12);
+        text.push_str("\n\nLast program logs:\n");
+        for line in &logs[tail..] {
+            text.push_str(line);
+            text.push('\n');
+        }
+    }
+    FfiMatrixError::Http(text)
+}
+
 fn pubkey(s: &str) -> Result<Pubkey, FfiMatrixError> {
     Pubkey::from_str(s.trim()).map_err(|e| err(&format!("invalid address {s}"), e))
 }
@@ -208,6 +262,123 @@ fn compile_transaction(
     Ok(bytes)
 }
 
+/// Jupiter `/swap/v2/build`: a quote for `amount_raw` of `input_mint` into
+/// `output_mint`, with the instructions to do it as `taker`.
+async fn jupiter_build(
+    input_mint: &str,
+    output_mint: &str,
+    amount_raw: u64,
+    taker: &str,
+    slippage_bps: u16,
+    jupiter_api_key: Option<&str>,
+) -> Result<BuildResponse, FfiMatrixError> {
+    let mut request = crate::api::http_client()?
+        .get(JUPITER_BUILD_URL)
+        .timeout(Duration::from_secs(15))
+        .query(&[
+            ("inputMint", input_mint.to_string()),
+            ("outputMint", output_mint.to_string()),
+            ("amount", amount_raw.to_string()),
+            ("taker", taker.to_string()),
+            ("slippageBps", slippage_bps.to_string()),
+        ]);
+    if let Some(key) = jupiter_api_key.map(str::trim).filter(|k| !k.is_empty()) {
+        request = request.header("x-api-key", key);
+    }
+    let resp = request.send().await?;
+    let status = resp.status();
+    let body = resp.text().await.unwrap_or_default();
+    if !status.is_success() {
+        let preview: String = body.chars().take(300).collect();
+        return Err(FfiMatrixError::Http(format!(
+            "Jupiter could not build the swap ({}): {preview}",
+            status.as_u16()
+        )));
+    }
+    serde_json::from_str(&body).map_err(|e| err("unexpected Jupiter response", e))
+}
+
+/// A recent blockhash from `rpc` (the network the transaction is for) and
+/// the block height it stays valid until.
+async fn latest_blockhash(rpc: &RpcClient, rpc_url: &str) -> Result<(Hash, u64), FfiMatrixError> {
+    rpc.get_latest_blockhash_with_commitment(CommitmentConfig::confirmed())
+        .await
+        .map_err(|e| {
+            rpc_err(
+                &format!("could not get a recent blockhash from {rpc_url}"),
+                &e,
+            )
+        })
+}
+
+impl BuildResponse {
+    /// In percent (0.12 = 0.12%).
+    fn price_impact_pct(&self) -> f64 {
+        self.price_impact_pct
+            .as_deref()
+            .and_then(|p| p.parse::<f64>().ok())
+            .map(|p| p * 100.0)
+            .unwrap_or(0.0)
+    }
+
+    /// "Raydium CLMM → Orca".
+    fn route(&self) -> String {
+        self.route_plan
+            .iter()
+            .map(|s| s.swap_info.label.as_str())
+            .filter(|l| !l.is_empty())
+            .collect::<Vec<_>>()
+            .join(" → ")
+    }
+
+    /// `(expected, minimum after slippage)` of the output, in whole tokens.
+    fn out_amounts(&self, out_decimals: u8) -> (f64, f64) {
+        let scale = 10f64.powi(out_decimals as i32);
+        (
+            self.out_amount.parse::<f64>().unwrap_or(0.0) / scale,
+            self.other_amount_threshold.parse::<f64>().unwrap_or(0.0) / scale,
+        )
+    }
+}
+
+/// How many base units to sell for `amount` (whole tokens, as the wallet
+/// shows them), given the balance held: raw units and the wallet's amount.
+///
+/// Worked out as a share of the raw balance instead of `amount * 10^decimals`
+/// because xStocks are Token-2022 with a scaled UI amount (a multiplier for
+/// splits and dividends), so the shown amount is not raw / 10^decimals.
+/// Selling the shown balance or more sells all of it, leaving no dust.
+fn sell_amount_raw(
+    amount: f64,
+    held_raw: u64,
+    held_ui: f64,
+) -> Result<(u64, bool), FfiMatrixError> {
+    if !(amount > 0.0) {
+        return Err(FfiMatrixError::Http("enter an amount above 0".into()));
+    }
+    if held_raw == 0 || !(held_ui > 0.0) {
+        return Err(FfiMatrixError::Http(
+            "this wallet holds none of this xStock".into(),
+        ));
+    }
+    // A hair over the balance (rounding in the text field) still means "all".
+    if amount >= held_ui * (1.0 - 1e-9) {
+        if amount > held_ui * 1.000_001 {
+            return Err(FfiMatrixError::Http(format!(
+                "you hold {held_ui}; enter that or less"
+            )));
+        }
+        return Ok((held_raw, true));
+    }
+    let raw = ((held_raw as f64) * (amount / held_ui)).floor() as u64;
+    if raw == 0 {
+        return Err(FfiMatrixError::Http(
+            "that amount is too small to sell".into(),
+        ));
+    }
+    Ok((raw.min(held_raw), raw >= held_raw))
+}
+
 // ---------------------------------------------------------------------------
 // FFI
 // ---------------------------------------------------------------------------
@@ -230,6 +401,7 @@ pub async fn ffi_build_buy_transaction(
     if !(usdc_amount > 0.0) {
         return Err(FfiMatrixError::Http("enter an amount above 0".into()));
     }
+    let rpc_url = crate::api::wallet::device_rpc_url(&rpc_url);
     let owner_key = pubkey(&owner)?;
     let mint_key = pubkey(&output_mint)?;
     let runtime = crate::Utils::tokio_runtime()?;
@@ -239,71 +411,30 @@ pub async fn ffi_build_buy_transaction(
             let amount_raw = (usdc_amount * 10f64.powi(USDC_DECIMALS as i32)).round() as u64;
 
             // 1. Jupiter: quote + instructions.
-            let mut request = crate::api::http_client()?
-                .get(JUPITER_BUILD_URL)
-                .timeout(Duration::from_secs(15))
-                .query(&[
-                    ("inputMint", USDC_MINT.to_string()),
-                    ("outputMint", output_mint.clone()),
-                    ("amount", amount_raw.to_string()),
-                    ("taker", owner.clone()),
-                    ("slippageBps", slippage_bps.to_string()),
-                ]);
-            if let Some(key) = jupiter_api_key
-                .as_deref()
-                .map(str::trim)
-                .filter(|k| !k.is_empty())
-            {
-                request = request.header("x-api-key", key);
-            }
-            let resp = request.send().await?;
-            let status = resp.status();
-            let body = resp.text().await.unwrap_or_default();
-            if !status.is_success() {
-                let preview: String = body.chars().take(300).collect();
-                return Err(FfiMatrixError::Http(format!(
-                    "Jupiter could not build the swap ({}): {preview}",
-                    status.as_u16()
-                )));
-            }
-            let build: BuildResponse =
-                serde_json::from_str(&body).map_err(|e| err("unexpected Jupiter response", e))?;
+            let build = jupiter_build(
+                USDC_MINT,
+                &output_mint,
+                amount_raw,
+                &owner,
+                slippage_bps,
+                jupiter_api_key.as_deref(),
+            )
+            .await?;
 
             // 2. The network the transaction is for: its blockhash, and the
             //    xStock's decimals (surfpool fetches the mint from mainnet).
-            let rpc_url_shown = rpc_url.clone();
-            let rpc = RpcClient::new_with_commitment(rpc_url, CommitmentConfig::confirmed());
-            let (blockhash, last_valid_block_height) = rpc
-                .get_latest_blockhash_with_commitment(CommitmentConfig::confirmed())
-                .await
-                .map_err(|e| {
-                    rpc_err(
-                        &format!("could not get a recent blockhash from {rpc_url_shown}"),
-                        &e,
-                    )
-                })?;
+            let rpc =
+                RpcClient::new_with_commitment(rpc_url.clone(), CommitmentConfig::confirmed());
+            let (blockhash, last_valid_block_height) = latest_blockhash(&rpc, &rpc_url).await?;
             let out_decimals = rpc
                 .get_token_supply(&mint_key)
                 .await
                 .map_err(|e| rpc_err("could not read the xStock mint", &e))?
                 .decimals;
 
-            let scale = 10f64.powi(out_decimals as i32);
-            let out_amount = build.out_amount.parse::<f64>().unwrap_or(0.0) / scale;
-            let min_out_amount = build.other_amount_threshold.parse::<f64>().unwrap_or(0.0) / scale;
-            let price_impact_pct = build
-                .price_impact_pct
-                .as_deref()
-                .and_then(|p| p.parse::<f64>().ok())
-                .map(|p| p * 100.0)
-                .unwrap_or(0.0);
-            let route = build
-                .route_plan
-                .iter()
-                .map(|s| s.swap_info.label.as_str())
-                .filter(|l| !l.is_empty())
-                .collect::<Vec<_>>()
-                .join(" → ");
+            let (out_amount, min_out_amount) = build.out_amounts(out_decimals);
+            let price_impact_pct = build.price_impact_pct();
+            let route = build.route();
 
             let transaction = compile_transaction(build, &owner_key, blockhash)?;
 
@@ -313,6 +444,96 @@ pub async fn ffi_build_buy_transaction(
                 out_amount,
                 min_out_amount,
                 out_decimals,
+                price_impact_pct,
+                route,
+                last_valid_block_height,
+            })
+        })
+        .await
+        .map_err(|error| FfiMatrixError::Init(error.to_string()))?
+}
+
+/// Quotes and builds an unsigned transaction that sells `token_amount` of
+/// `input_mint` (an xStock, in whole tokens as the wallet shows them) for
+/// USDC, for `owner`. The wallet signs it with `signTransactions`, then
+/// `ffi_send_signed_transaction` sends it, the same as a buy.
+///
+/// The balance is read from `rpc_url` first: entering the full balance (or
+/// the wallet's shown amount) sells all of it.
+#[uniffi::export]
+pub async fn ffi_build_sell_transaction(
+    rpc_url: String,
+    owner: String,
+    input_mint: String,
+    token_amount: f64,
+    slippage_bps: u16,
+    jupiter_api_key: Option<String>,
+) -> Result<FfiSellQuote, FfiMatrixError> {
+    let rpc_url = crate::api::wallet::device_rpc_url(&rpc_url);
+    let owner_key = pubkey(&owner)?;
+    let mint_key = pubkey(&input_mint)?;
+    let runtime = crate::Utils::tokio_runtime()?;
+
+    runtime
+        .spawn(async move {
+            let rpc =
+                RpcClient::new_with_commitment(rpc_url.clone(), CommitmentConfig::confirmed());
+
+            // 1. What the wallet holds of this xStock, on this network. The
+            //    largest account is the one Jupiter sells from (the ATA).
+            let accounts = rpc
+                .get_token_accounts_by_owner(
+                    &owner_key,
+                    solana_rpc_client_api::request::TokenAccountsFilter::Mint(mint_key),
+                )
+                .await
+                .map_err(|e| rpc_err("could not read your xStock balance", &e))?;
+            let held = accounts
+                .iter()
+                .filter_map(|keyed| match &keyed.account.data {
+                    solana_account_decoder_client_types::UiAccountData::Json(parsed) => {
+                        crate::api::wallet::parse_token_account(&keyed.pubkey, &parsed.parsed, true)
+                    }
+                    _ => None,
+                })
+                .max_by_key(|t| t.amount_raw.parse::<u64>().unwrap_or(0))
+                .ok_or_else(|| {
+                    FfiMatrixError::Http("this wallet holds none of this xStock".into())
+                })?;
+            let held_raw = held.amount_raw.parse::<u64>().unwrap_or(0);
+            let (amount_raw, sells_all) =
+                sell_amount_raw(token_amount, held_raw, held.ui_amount_value)?;
+            let token_in = if sells_all {
+                held.ui_amount_value
+            } else {
+                token_amount
+            };
+
+            // 2. Jupiter: quote + instructions, xStock -> USDC.
+            let build = jupiter_build(
+                &input_mint,
+                USDC_MINT,
+                amount_raw,
+                &owner,
+                slippage_bps,
+                jupiter_api_key.as_deref(),
+            )
+            .await?;
+
+            // 3. A blockhash from the network the transaction is for.
+            let (blockhash, last_valid_block_height) = latest_blockhash(&rpc, &rpc_url).await?;
+
+            let (usdc_out, min_usdc_out) = build.out_amounts(USDC_DECIMALS as u8);
+            let price_impact_pct = build.price_impact_pct();
+            let route = build.route();
+            let transaction = compile_transaction(build, &owner_key, blockhash)?;
+
+            Ok(FfiSellQuote {
+                transaction,
+                token_in,
+                sells_all,
+                usdc_out,
+                min_usdc_out,
                 price_impact_pct,
                 route,
                 last_valid_block_height,
@@ -341,6 +562,7 @@ pub async fn ffi_send_signed_transaction(
             "the wallet did not sign the transaction".into(),
         ));
     }
+    let rpc_url = crate::api::wallet::device_rpc_url(&rpc_url);
     let runtime = crate::Utils::tokio_runtime()?;
 
     runtime
@@ -350,7 +572,7 @@ pub async fn ffi_send_signed_transaction(
             rpc.send_and_confirm_transaction(&transaction)
                 .await
                 .map(|signature| signature.to_string())
-                .map_err(|e| rpc_err(&format!("the swap failed (sent to {shown})"), &e))
+                .map_err(|e| send_err(&shown, &e))
         })
         .await
         .map_err(|error| FfiMatrixError::Init(error.to_string()))?
@@ -359,6 +581,32 @@ pub async fn ffi_send_signed_transaction(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn sell_amounts() {
+        // 1.5 tokens held, 8 decimals, no multiplier.
+        assert_eq!(
+            sell_amount_raw(1.5, 150_000_000, 1.5).unwrap(),
+            (150_000_000, true)
+        );
+        assert_eq!(
+            sell_amount_raw(0.5, 150_000_000, 1.5).unwrap(),
+            (50_000_000, false)
+        );
+        // A scaled UI amount: shown 3.0 for 1.5 raw tokens (multiplier 2).
+        assert_eq!(
+            sell_amount_raw(1.0, 150_000_000, 3.0).unwrap(),
+            (50_000_000, false)
+        );
+        assert_eq!(
+            sell_amount_raw(3.0, 150_000_000, 3.0).unwrap(),
+            (150_000_000, true)
+        );
+        // More than held, zero, nothing held.
+        assert!(sell_amount_raw(2.0, 150_000_000, 1.5).is_err());
+        assert!(sell_amount_raw(0.0, 150_000_000, 1.5).is_err());
+        assert!(sell_amount_raw(1.0, 0, 0.0).is_err());
+    }
 
     /// A trimmed but real-shaped /build response: compute budget, an ATA
     /// setup, a swap that uses one lookup table, no cleanup.
