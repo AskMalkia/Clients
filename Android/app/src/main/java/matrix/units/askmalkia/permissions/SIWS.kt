@@ -4,13 +4,10 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.net.Uri
 import androidx.activity.ComponentActivity
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -26,7 +23,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -47,8 +43,8 @@ import matrix.units.askmalkia.serverUri
 import uniffi.matrix_common.ChallengeResponse
 import uniffi.matrix_common.VerifyResponse
 import androidx.core.net.toUri
-import androidx.navigation.NavController
 import matrix.units.askmalkia.AppNavigation
+import matrix.units.askmalkia.CurrentWallet
 import matrix.units.askmalkia.MainActivity
 import matrix.units.askmalkia.components.CenteredColumn
 
@@ -191,6 +187,11 @@ class SiwsViewModel(
     )
     val state: StateFlow<SiwsUiState> = _state.asStateFlow()
 
+    init {
+        // A session restored from the store counts as signed in too.
+        sessionStore.load()?.let { CurrentWallet.set(it.address) }
+    }
+
     private fun launchStep(block: suspend () -> Unit) {
         viewModelScope.launch {
             try {
@@ -217,6 +218,8 @@ class SiwsViewModel(
             val signature = backend.signMessage(sender, challenge.address, challenge.message)
             val session = backend.verify(challenge.address, challenge.nonce, signature)
             sessionStore.save(session)
+            // Signed in: make the wallet address available app-wide.
+            CurrentWallet.set(session.address)
             _state.value = SiwsUiState.SignedIn(session)
         }
     }
@@ -229,6 +232,7 @@ class SiwsViewModel(
 
     fun onSignOut() {
         sessionStore.clear()
+        CurrentWallet.clear()
         _state.value = SiwsUiState.SignedOut
     }
 }
@@ -327,7 +331,7 @@ fun SiwsScreen(
                 )
 
                 Spacer(Modifier.height(8.dp))
-                
+
                 ChallengeCard(challenge = state.challenge)
                 LoadingRow(label = "Verifying signature...")
             }

@@ -37,6 +37,11 @@ turso = {version = "0.8", default-features = false }
 serde = {version   = "1.0.230", features = ["derive"]}
 bs58 = { version = "0.5.1", features = ["std"] }
 jiff = "1.1.1"
+solana-rpc-client = "4.5"
+solana-rpc-client-api = "4.5"
+solana-account-decoder-client-types = "4.5"
+solana-pubkey = "4.4"
+solana-commitment-config = "3.1"   # still 3.x in the 4.x family; 4.5 itself depends on 3.1
 
 # wasmtime = "=50.0.3"
 # wasmtime-wasi = "=50.0.3"

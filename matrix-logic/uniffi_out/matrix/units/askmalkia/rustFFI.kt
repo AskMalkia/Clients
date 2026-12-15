@@ -762,6 +762,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_matrix_logic_checksum_func_ffi_encode_base58(
     ): Int
+    external fun uniffi_matrix_logic_checksum_func_ffi_wallet_balances(
+    ): Int
     external fun uniffi_matrix_logic_checksum_method_ffifcmapiclient_delete_token(
     ): Int
     external fun uniffi_matrix_logic_checksum_method_ffifcmapiclient_register_token(
@@ -834,6 +836,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_matrix_logic_fn_func_ffi_encode_base58(`data`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_matrix_logic_fn_func_ffi_wallet_balances(`rpcUrl`: RustBuffer.ByValue,`owner`: RustBuffer.ByValue,
+    ): Long
     external fun ffi_matrix_logic_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_matrix_logic_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer, 
@@ -975,6 +979,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_func_ffi_encode_base58() and 0xFFFF) != 3283) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_matrix_logic_checksum_func_ffi_wallet_balances() and 0xFFFF) != 42727) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_matrix_logic_checksum_method_ffifcmapiclient_delete_token() and 0xFFFF) != 62877) {
@@ -1194,6 +1201,56 @@ private class JavaLangRefCleanable(
     val cleanable: java.lang.ref.Cleaner.Cleanable
 ) : UniffiCleaner.Cleanable {
     override fun clean() = cleanable.clean()
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterUByte: FfiConverter<UByte, Byte> {
+    override fun lift(value: Byte): UByte {
+        return value.toUByte()
+    }
+
+    fun lift(value: Int): UByte {
+        return value.toUByte()
+    }
+
+    override fun read(buf: ByteBuffer): UByte {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: UByte): Byte {
+        return value.toByte()
+    }
+
+    override fun allocationSize(value: UByte) = 1UL
+
+    override fun write(value: UByte, buf: ByteBuffer) {
+        buf.put(value.toByte())
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterULong: FfiConverter<ULong, Long> {
+    override fun lift(value: Long): ULong {
+        return value.toULong()
+    }
+
+    override fun read(buf: ByteBuffer): ULong {
+        return lift(buf.getLong())
+    }
+
+    override fun lower(value: ULong): Long {
+        return value.toLong()
+    }
+
+    override fun allocationSize(value: ULong) = 8UL
+
+    override fun write(value: ULong, buf: ByteBuffer) {
+        buf.putLong(value.toLong())
+    }
 }
 
 /**
@@ -2211,6 +2268,149 @@ public object FfiConverterTypeFfiStockSignal: FfiConverterRustBuffer<FfiStockSig
 
 
 
+data class FfiTokenBalance (
+    /**
+     * The token's mint address. Match it against a signal's
+     * `onchain_address` to find the xStock it belongs to.
+     */
+    var `mint`: kotlin.String
+    , 
+    /**
+     * The wallet's token account holding it.
+     */
+    var `tokenAccount`: kotlin.String
+    , 
+    var `symbol`: kotlin.String?
+    , 
+    var `name`: kotlin.String?
+    , 
+    /**
+     * Raw base units, as a string so no precision is lost.
+     */
+    var `amountRaw`: kotlin.String
+    , 
+    var `decimals`: kotlin.UByte
+    , 
+    /**
+     * Human amount as the RPC formats it (includes any scaled-UI multiplier).
+     */
+    var `uiAmount`: kotlin.String
+    , 
+    /**
+     * The same as a number, for sorting and arithmetic.
+     */
+    var `uiAmountValue`: kotlin.Double
+    , 
+    /**
+     * `true` for Token-2022 tokens (xStocks), `false` for classic SPL tokens.
+     */
+    var `isToken2022`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiTokenBalance: FfiConverterRustBuffer<FfiTokenBalance> {
+    override fun read(buf: ByteBuffer): FfiTokenBalance {
+        return FfiTokenBalance(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUByte.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiTokenBalance) = (
+            FfiConverterString.allocationSize(value.`mint`) +
+            FfiConverterString.allocationSize(value.`tokenAccount`) +
+            FfiConverterOptionalString.allocationSize(value.`symbol`) +
+            FfiConverterOptionalString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`amountRaw`) +
+            FfiConverterUByte.allocationSize(value.`decimals`) +
+            FfiConverterString.allocationSize(value.`uiAmount`) +
+            FfiConverterDouble.allocationSize(value.`uiAmountValue`) +
+            FfiConverterBoolean.allocationSize(value.`isToken2022`)
+    )
+
+    override fun write(value: FfiTokenBalance, buf: ByteBuffer) {
+            FfiConverterString.write(value.`mint`, buf)
+            FfiConverterString.write(value.`tokenAccount`, buf)
+            FfiConverterOptionalString.write(value.`symbol`, buf)
+            FfiConverterOptionalString.write(value.`name`, buf)
+            FfiConverterString.write(value.`amountRaw`, buf)
+            FfiConverterUByte.write(value.`decimals`, buf)
+            FfiConverterString.write(value.`uiAmount`, buf)
+            FfiConverterDouble.write(value.`uiAmountValue`, buf)
+            FfiConverterBoolean.write(value.`isToken2022`, buf)
+    }
+}
+
+
+
+data class FfiWalletBalances (
+    var `owner`: kotlin.String
+    , 
+    var `lamports`: kotlin.ULong
+    , 
+    var `sol`: kotlin.Double
+    , 
+    /**
+     * Non-zero balances only, largest amount first.
+     */
+    var `tokens`: List<FfiTokenBalance>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeFfiWalletBalances: FfiConverterRustBuffer<FfiWalletBalances> {
+    override fun read(buf: ByteBuffer): FfiWalletBalances {
+        return FfiWalletBalances(
+            FfiConverterString.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterSequenceTypeFfiTokenBalance.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: FfiWalletBalances) = (
+            FfiConverterString.allocationSize(value.`owner`) +
+            FfiConverterULong.allocationSize(value.`lamports`) +
+            FfiConverterDouble.allocationSize(value.`sol`) +
+            FfiConverterSequenceTypeFfiTokenBalance.allocationSize(value.`tokens`)
+    )
+
+    override fun write(value: FfiWalletBalances, buf: ByteBuffer) {
+            FfiConverterString.write(value.`owner`, buf)
+            FfiConverterULong.write(value.`lamports`, buf)
+            FfiConverterDouble.write(value.`sol`, buf)
+            FfiConverterSequenceTypeFfiTokenBalance.write(value.`tokens`, buf)
+    }
+}
+
+
+
 data class StoredToken (
     var `address`: kotlin.String
     , 
@@ -2624,6 +2824,34 @@ public object FfiConverterSequenceTypeFfiStockSignal: FfiConverterRustBuffer<Lis
 
 
 
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFfiTokenBalance: FfiConverterRustBuffer<List<FfiTokenBalance>> {
+    override fun read(buf: ByteBuffer): List<FfiTokenBalance> {
+        val len = buf.getInt()
+        return List<FfiTokenBalance>(len) {
+            FfiConverterTypeFfiTokenBalance.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FfiTokenBalance>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFfiTokenBalance.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FfiTokenBalance>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFfiTokenBalance.write(it, buf)
+        }
+    }
+}
+
+
+
+
 
 
 
@@ -2742,5 +2970,27 @@ public object FfiConverterSequenceTypeFfiStockSignal: FfiConverterRustBuffer<Lis
     )
     }
     
+
+        /**
+         * SOL and token balances of `owner` (base58) from `rpc_url`, e.g.
+         * "http://127.0.0.1:8899" for a local surfpool. Uses the "confirmed"
+         * commitment, so a swap shows up as soon as it lands.
+         */
+    @Throws(FfiMatrixException::class)
+    @Suppress("ASSIGNED_BUT_NEVER_ACCESSED_VARIABLE")
+     suspend fun `ffiWalletBalances`(`rpcUrl`: kotlin.String, `owner`: kotlin.String) : FfiWalletBalances {
+        return uniffiRustCallAsync(
+        UniffiLib.uniffi_matrix_logic_fn_func_ffi_wallet_balances(
+        FfiConverterString.lower(`rpcUrl`),
+        FfiConverterString.lower(`owner`),),
+        { future, callback, continuation -> UniffiLib.ffi_matrix_logic_rust_future_poll_rust_buffer(future, callback, continuation) },
+        { future, continuation -> UniffiLib.ffi_matrix_logic_rust_future_complete_rust_buffer(future, continuation) },
+        { future -> UniffiLib.ffi_matrix_logic_rust_future_free_rust_buffer(future) },
+        // lift function
+        { FfiConverterTypeFfiWalletBalances.lift(it) },
+        // Error FFI converter
+        FfiMatrixException.ErrorHandler,
+    )
+    }
 
 

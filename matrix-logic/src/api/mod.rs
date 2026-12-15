@@ -11,6 +11,8 @@ mod utils;
 
 mod signal;
 
+mod wallet;
+
 // mod llm_downloader;
 // pub use llm_downloader::*;
 

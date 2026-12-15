@@ -15,6 +15,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import matrix.units.askmalkia.components.CenteredColumn
+import matrix.units.askmalkia.signals.SignalsScreen
 
 @Serializable
 object RouteDashboard
@@ -90,7 +91,13 @@ fun AppNavigation(
 
 @Composable
 fun DashboardScreen(mainActivity: MainActivity, navController: NavController) {
-    SignalsScreen(mainActivity = mainActivity, navController = navController)
+
+
+    WalletScreen(
+        mainActivity = mainActivity,
+        navController = navController,
+        rpcUrl = "http://localhost:8899"
+    )
 }
 
 
