@@ -22,6 +22,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,6 +45,7 @@ import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import matrix.units.askmalkia.components.DotsBackground
+import matrix.units.askmalkia.components.GlassButton
 import matrix.units.askmalkia.components.GlassSurface
 import matrix.units.askmalkia.components.HeadingText
 import matrix.units.askmalkia.components.LargeText
@@ -94,8 +96,8 @@ private sealed interface WalletState {
  * call and a value when the stock is in the signals list), then other tokens.
  * Pull down to refresh.
  *
- * @param owner the signed-in wallet address (SIWS session `address`).
- * @param rpcUrl e.g. "http://10.0.2.2:8899" for surfpool from the emulator.
+ * The wallet is the signed-in one from [CurrentWallet].
+ *
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,13 +113,18 @@ fun WalletScreen(
     val listState = rememberLazyListState()
     val maxCardWidth = with(LocalDensity.current) { WalletMaxCardWidthPx.toDp() }
 
-    val owner = CurrentWallet.address ?: return
+    // Watched, so the screen follows sign-in and sign-out.
+    val owner by CurrentWallet.addressFlow.collectAsState()
 
     LaunchedEffect(owner, rpcUrl, refreshKey) {
+        val address = owner ?: run {
+            fetching = false
+            return@LaunchedEffect
+        }
         fetching = true
         val result = try {
             coroutineScope {
-                val balances = async { ffiWalletBalances(rpcUrl, owner) }
+                val balances = async { ffiWalletBalances(rpcUrl, address) }
                 // Signals are optional: without them the holdings still show.
                 val signals = async {
                     try {
@@ -157,6 +164,16 @@ fun WalletScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 24.dp),
             ) {
+                if (owner == null) {
+                    item(key = "signed-out", contentType = "status") {
+                        WalletMessage(
+                            text = "Sign in with your wallet to see its holdings.",
+                            maxWidth = maxCardWidth,
+                        )
+                    }
+                    return@LazyColumn
+                }
+
                 when (val s = state) {
                     WalletState.Loading -> item(key = "loading", contentType = "status") {
                         StraightLinearLoader(
@@ -167,11 +184,18 @@ fun WalletScreen(
                         )
                     }
 
-                    is WalletState.Failed -> item(key = "failed", contentType = "status") {
-                        WalletMessage(
-                            text = "${s.message}\nPull down to try again.",
-                            maxWidth = maxCardWidth,
-                        )
+                    is WalletState.Failed -> {
+                        item(key = "failed", contentType = "status") {
+                            WalletMessage(
+                                text = "${s.message}\nPull down to try again.",
+                                maxWidth = maxCardWidth,
+                            )
+                        }
+                        // The signals do not depend on the wallet, so they
+                        // stay reachable when the wallet fails to load.
+                        item(key = "signals-button", contentType = "button") {
+                            SignalsButton(navController, maxCardWidth)
+                        }
                     }
 
                     is WalletState.Loaded -> {
@@ -179,6 +203,10 @@ fun WalletScreen(
 
                         item(key = "summary", contentType = "summary") {
                             SummaryCard(w, Modifier.widthIn(max = maxCardWidth))
+                        }
+
+                        item(key = "signals-button", contentType = "button") {
+                            SignalsButton(navController, maxCardWidth)
                         }
 
                         item(key = "xstocks-title", contentType = "section") {
@@ -233,6 +261,24 @@ private fun SummaryCard(wallet: WalletUi, modifier: Modifier = Modifier) {
             wallet.signalsNote?.let { SmallText(text = it) }
         }
     }
+}
+
+/** Opens the signals screen: Kev's buy / sell / neutral list of stocks. */
+@Composable
+private fun SignalsButton(navController: NavController, maxWidth: Dp) {
+    GlassButton(
+        textContent = "View xStocks",
+        callback = {
+            navController.navigate(RouteSignals)
+        },
+        // GlassButton's own cap is 200 px; let it use the card width instead.
+        width = 1f,
+        maxWidth = maxWidth,
+        filled = true,
+        modifier = Modifier
+            .widthIn(max = maxWidth)
+            .fillMaxWidth(),
+    )
 }
 
 @Composable

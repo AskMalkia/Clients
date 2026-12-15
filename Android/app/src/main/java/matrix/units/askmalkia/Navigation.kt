@@ -20,6 +20,8 @@ import matrix.units.askmalkia.signals.SignalsScreen
 @Serializable
 object RouteDashboard
 
+@Serializable
+object RouteSignals
 
 @Serializable
 object RouteDownloadLLM
@@ -56,6 +58,10 @@ fun AppNavigation(
     ) {
         composable<RouteDashboard> {
             DashboardScreen(mainActivity, navController)
+        }
+
+        composable<RouteSignals> {
+            SignalsScreen(mainActivity, navController)
         }
 
         composable<RouteListExtensions> {
